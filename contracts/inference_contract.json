@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AlToque SageMaker Inference Contract",
+  "version": "1.0.0",
+  "description": "Contrato congelado de entrada y salida entre backend y el endpoint de SageMaker Runtime (horizonte fijo D+1..D+3, America/Lima).",
+  "request_example": {
+    "as_of": "2026-12-12",
+    "timezone": "America/Lima",
+    "horizon_days": 3,
+    "items": [
+      {
+        "sku": "TRADITIONAL-BAGUETTE",
+        "recent_daily_sales": [
+          { "date": "2026-12-06", "quantity": 42, "unit_price_cents": 450 },
+          { "date": "2026-12-07", "quantity": 38, "unit_price_cents": 450 },
+          { "date": "2026-12-08", "quantity": 35, "unit_price_cents": 450 },
+          { "date": "2026-12-09", "quantity": 36, "unit_price_cents": 450 },
+          { "date": "2026-12-10", "quantity": 40, "unit_price_cents": 450 },
+          { "date": "2026-12-11", "quantity": 44, "unit_price_cents": 450 },
+          { "date": "2026-12-12", "quantity": 46, "unit_price_cents": 450 }
+        ]
+      }
+    ]
+  },
+  "response_example": {
+    "as_of": "2026-12-12",
+    "horizon_days": 3,
+    "model_version": "xgb-bakery-v1",
+    "predictions": [
+      {
+        "sku": "TRADITIONAL-BAGUETTE",
+        "daily_predictions": [
+          { "day_offset": 1, "date": "2026-12-13", "expected_units": 41.5 },
+          { "day_offset": 2, "date": "2026-12-14", "expected_units": 37.2 },
+          { "day_offset": 3, "date": "2026-12-15", "expected_units": 35.8 }
+        ]
+      }
+    ]
+  }
+}

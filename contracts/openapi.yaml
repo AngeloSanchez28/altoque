@@ -1,0 +1,900 @@
+openapi: 3.1.0
+info:
+  title: AlToque API
+  version: 0.1.0
+  description: >
+    API REST del copiloto predictivo AlToque para rescate de inventario perecible.
+    Moneda PEN en centimos enteros, zona horaria America/Lima, horizonte fijo D+1..D+3.
+    Las respuestas a descuentos son simulaciones hipoteticas con supuestos explicitos.
+
+servers:
+  - url: http://localhost:8000
+    description: Desarrollo local (uvicorn)
+
+tags:
+  - name: Health
+  - name: Imports
+  - name: Products
+  - name: Lots
+  - name: Forecasts
+  - name: Scenarios
+  - name: Recommendations
+  - name: Copilot
+  - name: Interventions
+
+paths:
+  /v1/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Estado operativo del servicio
+      responses:
+        "200":
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /v1/imports:
+    post:
+      tags: [Imports]
+      operationId: createImport
+      summary: Importar lotes o ventas historicas desde CSV o clave S3
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ImportRequest"
+      responses:
+        "201":
+          description: Importacion procesada con resumen de filas aceptadas y errores
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ImportResponse"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
+
+  /v1/products:
+    get:
+      tags: [Products]
+      operationId: listProducts
+      summary: Listar productos registrados del negocio
+      parameters:
+        - $ref: "#/components/parameters/BusinessIdQuery"
+        - name: sku
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de productos
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+
+  /v1/lots:
+    get:
+      tags: [Lots]
+      operationId: listLots
+      summary: Listar lotes con estado de aptitud, horizonte y riesgo
+      parameters:
+        - $ref: "#/components/parameters/BusinessIdQuery"
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: "#/components/schemas/LotStatus"
+        - name: sku
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Lista de lotes y riesgo estimado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LotListResponse"
+
+    post:
+      tags: [Lots]
+      operationId: createLot
+      summary: Crear o registrar un lote validado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLotRequest"
+      responses:
+        "201":
+          description: Lote validado y almacenado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lot"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /v1/forecasts:
+    post:
+      tags: [Forecasts]
+      operationId: createForecast
+      summary: Generar pronostico D+1..D+3 via SageMaker y calcular riesgo FEFO por lote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForecastRequest"
+      responses:
+        "201":
+          description: Pronostico generado y riesgo FEFO calculado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ForecastResponse"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
+
+  /v1/scenarios:
+    post:
+      tags: [Scenarios]
+      operationId: simulateScenario
+      summary: Simular un escenario What-If de descuento con recalculo FEFO por SKU
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioRequest"
+      responses:
+        "201":
+          description: Escenario calculado bajo sensibilidad hipotetica
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /v1/recommendations:
+    post:
+      tags: [Recommendations]
+      operationId: createRecommendation
+      summary: Evaluar escenario base (0%) y descuentos (10%, 20%, 30%) y recomendar mejor accion factible
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecommendationRequest"
+      responses:
+        "200":
+          description: Escenarios comparados y accion recomendada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RecommendationResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+  /v1/copilot:
+    post:
+      tags: [Copilot]
+      operationId: generateCopilotPlan
+      summary: Explicar escenario y redactar copy promocional editable via Amazon Bedrock sin alterar cifras
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CopilotRequest"
+      responses:
+        "200":
+          description: Explicacion y mensaje promocional generados
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CopilotResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+        "503":
+          $ref: "#/components/responses/ServiceUnavailableError"
+
+  /v1/interventions:
+    post:
+      tags: [Interventions]
+      operationId: createIntervention
+      summary: Registrar aprobacion de una decision comercial sobre un escenario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InterventionRequest"
+      responses:
+        "201":
+          description: Intervencion registrada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterventionResponse"
+        "404":
+          $ref: "#/components/responses/NotFoundError"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/ValidationError"
+
+components:
+  parameters:
+    BusinessIdQuery:
+      name: business_id
+      in: query
+      required: false
+      description: Identificador del negocio demo (por defecto negocio demo configurado)
+      schema:
+        type: string
+        default: BIZ-DEMO-01
+
+  responses:
+    NotFoundError:
+      description: Recurso no encontrado
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ConflictError:
+      description: Conflicto de estado (lote vencido, no apto, fuera de horizonte o version obsoleta)
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ValidationError:
+      description: Error de validacion de entrada
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    ServiceUnavailableError:
+      description: Proveedor AWS no disponible temporalmente
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+
+  schemas:
+    Currency:
+      type: string
+      enum: [PEN]
+      default: PEN
+
+    LotStatus:
+      type: string
+      enum: [fit, unfit, expired, withdrawn]
+
+    AnalysisStatus:
+      type: string
+      enum: [in_horizon, outside_horizon, expired, unfit]
+
+    DiscountPct:
+      type: integer
+      enum: [0, 10, 20, 30]
+
+    DemandSensitivity:
+      type: number
+      enum: [0.5, 1.0, 1.5]
+
+    ErrorDetail:
+      type: object
+      required: [message]
+      properties:
+        field:
+          type: [string, "null"]
+        row:
+          type: [integer, "null"]
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [code, message, details, request_id]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+        request_id:
+          type: string
+
+    HealthResponse:
+      type: object
+      required: [status, service, version, timezone, currency, timestamp]
+      properties:
+        status:
+          type: string
+          enum: [ok, degraded]
+        service:
+          type: string
+        version:
+          type: string
+        timezone:
+          type: string
+          example: America/Lima
+        currency:
+          $ref: "#/components/schemas/Currency"
+        timestamp:
+          type: string
+          format: date-time
+
+    ImportRequest:
+      type: object
+      required: [import_type]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        import_type:
+          type: string
+          enum: [products_lots, sales]
+        csv_content:
+          type: [string, "null"]
+          description: Contenido CSV en texto plano (alternativo a s3_key)
+        s3_key:
+          type: [string, "null"]
+          description: Clave existente en S3 raw/ (alternativo a csv_content)
+        filename:
+          type: [string, "null"]
+        is_simulated:
+          type: boolean
+          default: false
+
+    ImportResponse:
+      type: object
+      required: [import_id, import_type, accepted, rejected, duplicates_skipped, errors]
+      properties:
+        import_id:
+          type: string
+        import_type:
+          type: string
+          enum: [products_lots, sales]
+        file_hash:
+          type: string
+        s3_key:
+          type: [string, "null"]
+        accepted:
+          type: integer
+          minimum: 0
+        rejected:
+          type: integer
+          minimum: 0
+        duplicates_skipped:
+          type: integer
+          minimum: 0
+        errors:
+          type: array
+          items:
+            $ref: "#/components/schemas/ErrorDetail"
+
+    Product:
+      type: object
+      required: [product_id, business_id, sku, name, unit]
+      properties:
+        product_id:
+          type: string
+        business_id:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+        unit:
+          type: string
+          default: unit
+        unit_weight_g:
+          type: [integer, "null"]
+          minimum: 1
+
+    ProductListResponse:
+      type: object
+      required: [products, total]
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+          minimum: 0
+
+    CreateLotRequest:
+      type: object
+      required: [sku, name, lot_id, quantity, unit_cost_cents, unit_price_cents, expires_at]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        sku:
+          type: string
+          minLength: 1
+        name:
+          type: string
+          minLength: 1
+        lot_id:
+          type: string
+          minLength: 1
+        quantity:
+          type: integer
+          minimum: 0
+        received_at:
+          type: [string, "null"]
+          format: date
+        expires_at:
+          type: string
+          format: date
+        unit_cost_cents:
+          type: integer
+          minimum: 0
+        unit_price_cents:
+          type: integer
+          minimum: 1
+        status:
+          $ref: "#/components/schemas/LotStatus"
+
+    LotRiskSummary:
+      type: object
+      required: [forecast_id, units_at_risk, expected_sold_base, analysis_status]
+      properties:
+        forecast_id:
+          type: string
+        units_at_risk:
+          type: integer
+          minimum: 0
+        expected_sold_base:
+          type: integer
+          minimum: 0
+        estimated_loss_cents:
+          type: integer
+          minimum: 0
+        analysis_status:
+          $ref: "#/components/schemas/AnalysisStatus"
+
+    Lot:
+      type: object
+      required:
+        - lot_id
+        - product_id
+        - business_id
+        - sku
+        - name
+        - quantity
+        - expires_at
+        - unit_cost_cents
+        - unit_price_cents
+        - status
+        - currency
+      properties:
+        lot_id:
+          type: string
+        product_id:
+          type: string
+        business_id:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+          minimum: 0
+        received_at:
+          type: [string, "null"]
+          format: date
+        expires_at:
+          type: string
+          format: date
+        unit_cost_cents:
+          type: integer
+          minimum: 0
+        unit_price_cents:
+          type: integer
+          minimum: 1
+        status:
+          $ref: "#/components/schemas/LotStatus"
+        analysis_status:
+          $ref: "#/components/schemas/AnalysisStatus"
+        currency:
+          $ref: "#/components/schemas/Currency"
+        risk:
+          oneOf:
+            - $ref: "#/components/schemas/LotRiskSummary"
+            - type: "null"
+
+    LotListResponse:
+      type: object
+      required: [lots, total]
+      properties:
+        lots:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lot"
+        total:
+          type: integer
+          minimum: 0
+
+    ForecastRequest:
+      type: object
+      required: [as_of]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        as_of:
+          type: string
+          format: date
+          description: Fecha de cierre local en America/Lima
+        horizon_days:
+          type: integer
+          const: 3
+          default: 3
+        skus:
+          type: [array, "null"]
+          items:
+            type: string
+
+    DailyForecastPoint:
+      type: object
+      required: [day_offset, date, expected_units]
+      properties:
+        day_offset:
+          type: integer
+          enum: [1, 2, 3]
+        date:
+          type: string
+          format: date
+        expected_units:
+          type: number
+          minimum: 0
+
+    SkuForecast:
+      type: object
+      required: [sku, product_id, daily_predictions, model_version]
+      properties:
+        sku:
+          type: string
+        product_id:
+          type: string
+        daily_predictions:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items:
+            $ref: "#/components/schemas/DailyForecastPoint"
+        model_version:
+          type: string
+
+    ForecastResponse:
+      type: object
+      required: [forecast_id, business_id, as_of, timezone, horizon_days, model_version, forecasts, lot_risks]
+      properties:
+        forecast_id:
+          type: string
+        business_id:
+          type: string
+        as_of:
+          type: string
+          format: date
+        timezone:
+          type: string
+          example: America/Lima
+        horizon_days:
+          type: integer
+          const: 3
+        model_version:
+          type: string
+        forecasts:
+          type: array
+          items:
+            $ref: "#/components/schemas/SkuForecast"
+        lot_risks:
+          type: array
+          items:
+            type: object
+            required: [lot_id, sku, units_at_risk, expected_sold_base, analysis_status]
+            properties:
+              lot_id:
+                type: string
+              sku:
+                type: string
+              units_at_risk:
+                type: integer
+                minimum: 0
+              expected_sold_base:
+                type: integer
+                minimum: 0
+              estimated_loss_cents:
+                type: integer
+                minimum: 0
+              analysis_status:
+                $ref: "#/components/schemas/AnalysisStatus"
+
+    ScenarioRequest:
+      type: object
+      required: [lot_id, forecast_id, discount_pct, demand_sensitivity]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        lot_id:
+          type: string
+        forecast_id:
+          type: string
+        discount_pct:
+          $ref: "#/components/schemas/DiscountPct"
+        channel:
+          type: string
+          enum: [store]
+          default: store
+        demand_sensitivity:
+          $ref: "#/components/schemas/DemandSensitivity"
+        intervention_cost_cents:
+          type: integer
+          minimum: 0
+          default: 0
+
+    ScenarioResponse:
+      type: object
+      required:
+        - scenario_id
+        - lot_id
+        - forecast_id
+        - sku
+        - discount_pct
+        - channel
+        - demand_sensitivity
+        - scenario_type
+        - feasible
+        - expected_sold
+        - remaining
+        - promotional_price_cents
+        - revenue_cents
+        - baseline_revenue_cents
+        - total_cost_cents
+        - intervention_cost_cents
+        - lot_result_cents
+        - baseline_result_cents
+        - incremental_value_cents
+        - currency
+        - assumptions
+      properties:
+        scenario_id:
+          type: string
+        lot_id:
+          type: string
+        forecast_id:
+          type: string
+        sku:
+          type: string
+        discount_pct:
+          $ref: "#/components/schemas/DiscountPct"
+        channel:
+          type: string
+          enum: [store]
+        demand_sensitivity:
+          $ref: "#/components/schemas/DemandSensitivity"
+        scenario_type:
+          type: string
+          const: hypothetical
+        feasible:
+          type: boolean
+        infeasibility_reason:
+          type: [string, "null"]
+        expected_sold:
+          type: integer
+          minimum: 0
+        remaining:
+          type: integer
+          minimum: 0
+        promotional_price_cents:
+          type: integer
+          minimum: 0
+        revenue_cents:
+          type: integer
+          minimum: 0
+        baseline_revenue_cents:
+          type: integer
+          minimum: 0
+        total_cost_cents:
+          type: integer
+          minimum: 0
+        intervention_cost_cents:
+          type: integer
+          minimum: 0
+        lot_result_cents:
+          type: integer
+        baseline_result_cents:
+          type: integer
+        incremental_value_cents:
+          type: integer
+        currency:
+          $ref: "#/components/schemas/Currency"
+        assumptions:
+          type: object
+          required: [formula, promo_window_end, sku_wide_fefo, is_hypothetical_sensitivity]
+          properties:
+            formula:
+              type: string
+            promo_window_end:
+              type: string
+              format: date
+            sku_wide_fefo:
+              type: boolean
+            is_hypothetical_sensitivity:
+              type: boolean
+
+    RecommendationRequest:
+      type: object
+      required: [lot_id, forecast_id]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        lot_id:
+          type: string
+        forecast_id:
+          type: string
+        demand_sensitivity:
+          $ref: "#/components/schemas/DemandSensitivity"
+          default: 1.0
+        intervention_cost_cents:
+          type: integer
+          minimum: 0
+          default: 0
+
+    RecommendationResponse:
+      type: object
+      required:
+        - lot_id
+        - forecast_id
+        - recommended_action
+        - recommended_scenario_id
+        - scenarios
+        - scenario_type
+        - currency
+      properties:
+        lot_id:
+          type: string
+        forecast_id:
+          type: string
+        recommended_action:
+          type: string
+          enum: [discount, keep_price]
+        recommended_scenario_id:
+          type: string
+        scenario_type:
+          type: string
+          const: hypothetical
+        currency:
+          $ref: "#/components/schemas/Currency"
+        scenarios:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScenarioResponse"
+
+    CopilotRequest:
+      type: object
+      required: [scenario_id]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        scenario_id:
+          type: string
+        tone:
+          type: string
+          enum: [directo, cercano, urgente]
+          default: cercano
+
+    CopilotResponse:
+      type: object
+      required: [scenario_id, explanation, rescue_plan, whatsapp_copy, model_id, used_fallback, grounded_figures]
+      properties:
+        scenario_id:
+          type: string
+        explanation:
+          type: string
+        rescue_plan:
+          type: array
+          items:
+            type: string
+        whatsapp_copy:
+          type: string
+        model_id:
+          type: string
+        used_fallback:
+          type: boolean
+        grounded_figures:
+          type: object
+          required: [discount_pct, expected_sold, remaining, promotional_price_cents, incremental_value_cents, currency]
+          properties:
+            discount_pct:
+              $ref: "#/components/schemas/DiscountPct"
+            expected_sold:
+              type: integer
+            remaining:
+              type: integer
+            promotional_price_cents:
+              type: integer
+            incremental_value_cents:
+              type: integer
+            currency:
+              $ref: "#/components/schemas/Currency"
+
+    InterventionRequest:
+      type: object
+      required: [scenario_id]
+      properties:
+        business_id:
+          type: string
+          default: BIZ-DEMO-01
+        scenario_id:
+          type: string
+        approved_copy:
+          type: [string, "null"]
+        notes:
+          type: [string, "null"]
+
+    InterventionResponse:
+      type: object
+      required: [intervention_id, scenario_id, lot_id, status, approved_at, scenario_type]
+      properties:
+        intervention_id:
+          type: string
+        scenario_id:
+          type: string
+        lot_id:
+          type: string
+        status:
+          type: string
+          enum: [approved]
+        approved_at:
+          type: string
+          format: date-time
+        model_version:
+          type: [string, "null"]
+        scenario_type:
+          type: string
+          const: hypothetical
+        approved_copy:
+          type: [string, "null"]
+        notes:
+          type: [string, "null"]

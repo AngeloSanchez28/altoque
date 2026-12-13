@@ -27,6 +27,10 @@ samconfig.toml
 
 # Node / Frontend (por si se instalan deps en monorepo)
 node_modules/
+.next/
+apps/web/out/
+apps/web/next-env.d.ts
+*.tsbuildinfo
 
 # OS & Editors
 .DS_Store

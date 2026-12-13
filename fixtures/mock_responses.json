@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "is_simulated": true,
+    "badge_label": "Datos de ejemplo",
+    "business_id": "BIZ-DEMO-01",
+    "business_name": "Minimarket Demo (PEN)",
+    "as_of": "2026-12-12",
+    "as_of_display": "12/12/2026 23:59 (Lima)",
+    "timezone": "America/Lima",
+    "currency": "PEN",
+    "model_version": "xgboost-v1.0"
+  },
+  "health": {
+    "status": "ok",
+    "service": "altoque-api",
+    "version": "0.1.0",
+    "timezone": "America/Lima",
+    "currency": "PEN",
+    "timestamp": "2026-12-12T23:59:00-05:00"
+  },
+  "products": {
+    "total": 5,
+    "products": [
+      {
+        "product_id": "PROD-TRADITIONAL-BAGUETTE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "TRADITIONAL-BAGUETTE",
+        "name": "Baguette Tradicional",
+        "unit": "unit",
+        "unit_weight_g": 250
+      },
+      {
+        "product_id": "PROD-CROISSANT",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "CROISSANT",
+        "name": "Croissant Artesanal",
+        "unit": "unit",
+        "unit_weight_g": 70
+      },
+      {
+        "product_id": "PROD-PAIN-AU-CHOCOLAT",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "PAIN-AU-CHOCOLAT",
+        "name": "Pain au Chocolat",
+        "unit": "unit",
+        "unit_weight_g": 80
+      },
+      {
+        "product_id": "PROD-COUPE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "COUPE",
+        "name": "Pan Coupe",
+        "unit": "unit",
+        "unit_weight_g": 200
+      },
+      {
+        "product_id": "PROD-BANETTE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "BANETTE",
+        "name": "Baguette Banette",
+        "unit": "unit",
+        "unit_weight_g": 250
+      }
+    ]
+  },
+  "lots": {
+    "total": 7,
+    "lots": [
+      {
+        "lot_id": "LOT-BAG-01",
+        "product_id": "PROD-TRADITIONAL-BAGUETTE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "TRADITIONAL-BAGUETTE",
+        "name": "Baguette Tradicional",
+        "quantity": 25,
+        "received_at": "2026-12-11",
+        "expires_at": "2026-12-13",
+        "unit_cost_cents": 250,
+        "unit_price_cents": 450,
+        "status": "fit",
+        "analysis_status": "in_horizon",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 10,
+          "expected_sold_base": 15,
+          "estimated_loss_cents": 2500,
+          "analysis_status": "in_horizon"
+        }
+      },
+      {
+        "lot_id": "LOT-CRO-01",
+        "product_id": "PROD-CROISSANT",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "CROISSANT",
+        "name": "Croissant Artesanal",
+        "quantity": 30,
+        "received_at": "2026-12-11",
+        "expires_at": "2026-12-14",
+        "unit_cost_cents": 320,
+        "unit_price_cents": 600,
+        "status": "fit",
+        "analysis_status": "in_horizon",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 9,
+          "expected_sold_base": 21,
+          "estimated_loss_cents": 2880,
+          "analysis_status": "in_horizon"
+        }
+      },
+      {
+        "lot_id": "LOT-PAC-01",
+        "product_id": "PROD-PAIN-AU-CHOCOLAT",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "PAIN-AU-CHOCOLAT",
+        "name": "Pain au Chocolat",
+        "quantity": 18,
+        "received_at": "2026-12-11",
+        "expires_at": "2026-12-14",
+        "unit_cost_cents": 360,
+        "unit_price_cents": 650,
+        "status": "fit",
+        "analysis_status": "in_horizon",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 7,
+          "expected_sold_base": 11,
+          "estimated_loss_cents": 2520,
+          "analysis_status": "in_horizon"
+        }
+      },
+      {
+        "lot_id": "LOT-BAG-02",
+        "product_id": "PROD-TRADITIONAL-BAGUETTE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "TRADITIONAL-BAGUETTE",
+        "name": "Baguette Tradicional",
+        "quantity": 40,
+        "received_at": "2026-12-12",
+        "expires_at": "2026-12-15",
+        "unit_cost_cents": 250,
+        "unit_price_cents": 450,
+        "status": "fit",
+        "analysis_status": "in_horizon",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 10,
+          "expected_sold_base": 30,
+          "estimated_loss_cents": 2500,
+          "analysis_status": "in_horizon"
+        }
+      },
+      {
+        "lot_id": "LOT-COU-01",
+        "product_id": "PROD-COUPE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "COUPE",
+        "name": "Pan Coupe",
+        "quantity": 15,
+        "received_at": "2026-12-12",
+        "expires_at": "2026-12-15",
+        "unit_cost_cents": 200,
+        "unit_price_cents": 380,
+        "status": "fit",
+        "analysis_status": "in_horizon",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 3,
+          "expected_sold_base": 12,
+          "estimated_loss_cents": 600,
+          "analysis_status": "in_horizon"
+        }
+      },
+      {
+        "lot_id": "LOT-CRO-02",
+        "product_id": "PROD-CROISSANT",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "CROISSANT",
+        "name": "Croissant Artesanal",
+        "quantity": 20,
+        "received_at": "2026-12-12",
+        "expires_at": "2026-12-19",
+        "unit_cost_cents": 320,
+        "unit_price_cents": 600,
+        "status": "fit",
+        "analysis_status": "outside_horizon",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 0,
+          "expected_sold_base": 0,
+          "estimated_loss_cents": 0,
+          "analysis_status": "outside_horizon"
+        }
+      },
+      {
+        "lot_id": "LOT-BAN-01",
+        "product_id": "PROD-BANETTE",
+        "business_id": "BIZ-DEMO-01",
+        "sku": "BANETTE",
+        "name": "Baguette Banette",
+        "quantity": 10,
+        "received_at": "2026-12-09",
+        "expires_at": "2026-12-11",
+        "unit_cost_cents": 260,
+        "unit_price_cents": 480,
+        "status": "expired",
+        "analysis_status": "expired",
+        "currency": "PEN",
+        "risk": {
+          "forecast_id": "FCST-DEMO-20261212",
+          "units_at_risk": 10,
+          "expected_sold_base": 0,
+          "estimated_loss_cents": 2600,
+          "analysis_status": "expired"
+        }
+      }
+    ]
+  },
+  "kpi_summary": {
+    "capital_at_risk_cents": 11000,
+    "estimated_recovery_cents": 7420,
+    "critical_lots_count": 5,
+    "units_at_risk_fefo": 39,
+    "scenario_type": "hypothetical"
+  },
+  "forecast": {
+    "forecast_id": "FCST-DEMO-20261212",
+    "business_id": "BIZ-DEMO-01",
+    "as_of": "2026-12-12",
+    "timezone": "America/Lima",
+    "horizon_days": 3,
+    "model_version": "xgboost-v1.0",
+    "forecasts": [
+      {
+        "sku": "TRADITIONAL-BAGUETTE",
+        "product_id": "PROD-TRADITIONAL-BAGUETTE",
+        "model_version": "xgboost-v1.0",
+        "daily_predictions": [
+          { "day_offset": 1, "date": "2026-12-13", "expected_units": 15 },
+          { "day_offset": 2, "date": "2026-12-14", "expected_units": 16 },
+          { "day_offset": 3, "date": "2026-12-15", "expected_units": 14 }
+        ]
+      },
+      {
+        "sku": "CROISSANT",
+        "product_id": "PROD-CROISSANT",
+        "model_version": "xgboost-v1.0",
+        "daily_predictions": [
+          { "day_offset": 1, "date": "2026-12-13", "expected_units": 11 },
+          { "day_offset": 2, "date": "2026-12-14", "expected_units": 10 },
+          { "day_offset": 3, "date": "2026-12-15", "expected_units": 12 }
+        ]
+      },
+      {
+        "sku": "PAIN-AU-CHOCOLAT",
+        "product_id": "PROD-PAIN-AU-CHOCOLAT",
+        "model_version": "xgboost-v1.0",
+        "daily_predictions": [
+          { "day_offset": 1, "date": "2026-12-13", "expected_units": 6 },
+          { "day_offset": 2, "date": "2026-12-14", "expected_units": 5 },
+          { "day_offset": 3, "date": "2026-12-15", "expected_units": 7 }
+        ]
+      },
+      {
+        "sku": "COUPE",
+        "product_id": "PROD-COUPE",
+        "model_version": "xgboost-v1.0",
+        "daily_predictions": [
+          { "day_offset": 1, "date": "2026-12-13", "expected_units": 4 },
+          { "day_offset": 2, "date": "2026-12-14", "expected_units": 4 },
+          { "day_offset": 3, "date": "2026-12-15", "expected_units": 4 }
+        ]
+      }
+    ],
+    "lot_risks": [
+      {
+        "lot_id": "LOT-BAG-01",
+        "sku": "TRADITIONAL-BAGUETTE",
+        "units_at_risk": 10,
+        "expected_sold_base": 15,
+        "estimated_loss_cents": 2500,
+        "analysis_status": "in_horizon"
+      },
+      {
+        "lot_id": "LOT-CRO-01",
+        "sku": "CROISSANT",
+        "units_at_risk": 9,
+        "expected_sold_base": 21,
+        "estimated_loss_cents": 2880,
+        "analysis_status": "in_horizon"
+      },
+      {
+        "lot_id": "LOT-PAC-01",
+        "sku": "PAIN-AU-CHOCOLAT",
+        "units_at_risk": 7,
+        "expected_sold_base": 11,
+        "estimated_loss_cents": 2520,
+        "analysis_status": "in_horizon"
+      },
+      {
+        "lot_id": "LOT-BAG-02",
+        "sku": "TRADITIONAL-BAGUETTE",
+        "units_at_risk": 10,
+        "expected_sold_base": 30,
+        "estimated_loss_cents": 2500,
+        "analysis_status": "in_horizon"
+      },
+      {
+        "lot_id": "LOT-COU-01",
+        "sku": "COUPE",
+        "units_at_risk": 3,
+        "expected_sold_base": 12,
+        "estimated_loss_cents": 600,
+        "analysis_status": "in_horizon"
+      }
+    ]
+  }
+}

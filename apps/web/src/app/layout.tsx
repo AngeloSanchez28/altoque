@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
 import { InventoryProvider } from "@/lib/inventory-store";
+import { QueryProvider } from "@/lib/query-provider";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -25,9 +26,11 @@ export default function RootLayout({
   return (
     <html lang="es" className={dmSans.variable}>
       <body className="font-sans antialiased bg-cream-paper text-bark">
-        <InventoryProvider>
-          <AppShell>{children}</AppShell>
-        </InventoryProvider>
+        <QueryProvider>
+          <InventoryProvider>
+            <AppShell>{children}</AppShell>
+          </InventoryProvider>
+        </QueryProvider>
       </body>
     </html>
   );

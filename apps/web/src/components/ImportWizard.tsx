@@ -9,8 +9,10 @@ import {
   Download,
   FileSpreadsheet,
   FlaskConical,
+  Loader2,
   Upload,
 } from "lucide-react";
+import { ApiClientError } from "@/lib/api";
 import {
   MAX_CSV_SIZE_BYTES,
   REQUIRED_HEADERS,
@@ -27,12 +29,13 @@ import { cn } from "@/lib/utils";
 const MAX_PREVIEW_ROWS = 10;
 
 export function ImportWizard() {
-  const { lots, meta, addImportedLots, recordSalesImport } = useInventory();
+  const { lots, meta, isImporting, submitImport } = useInventory();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [importType, setImportType] = useState<CsvImportType>("products_lots");
   const [isDragging, setIsDragging] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [rawCsvContent, setRawCsvContent] = useState<string>("");
   const [validation, setValidation] = useState<CsvValidationResult | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [confirmedStats, setConfirmedStats] = useState<{
@@ -41,12 +44,14 @@ export function ImportWizard() {
     rejected: number;
     duplicates: number;
     importType: CsvImportType;
+    fromApi: boolean;
   } | null>(null);
 
   const existingLotIds = new Set(lots.map((l) => l.lot_id.toUpperCase()));
 
   const processCsvText = (content: string, filename: string, type: CsvImportType) => {
     setFileError(null);
+    setRawCsvContent(content);
     const result = validateCsvContent({
       content,
       filename,
@@ -134,30 +139,39 @@ export function ImportWizard() {
     }
   };
 
-  const handleConfirmImport = () => {
+  const handleConfirmImport = async () => {
     if (!validation || validation.validCount === 0 || validation.fatalError) {
       return;
     }
 
-    const summary = {
-      filename: validation.filename,
-      accepted: validation.validCount,
-      rejected: validation.errorCount,
-      duplicates: validation.duplicateCount,
-      importType: validation.importType,
-    };
+    setFileError(null);
 
-    if (validation.importType === "products_lots") {
-      const newLots = validation.rows
-        .filter((row) => row.status === "valid" && row.parsedLot)
-        .map((row) => buildDemoLotFromCsvRow(row.parsedLot!, meta.as_of));
-      addImportedLots(newLots, summary);
-    } else {
-      recordSalesImport(summary);
+    const demoNewLots =
+      validation.importType === "products_lots"
+        ? validation.rows
+            .filter((row) => row.status === "valid" && row.parsedLot)
+            .map((row) => buildDemoLotFromCsvRow(row.parsedLot!, meta.as_of))
+        : [];
+
+    try {
+      const summary = await submitImport({
+        importType: validation.importType,
+        csvContent: rawCsvContent,
+        filename: validation.filename,
+        demoNewLots,
+        validCount: validation.validCount,
+        errorCount: validation.errorCount,
+        duplicateCount: validation.duplicateCount,
+      });
+      setConfirmedStats(summary);
+      setStep(3);
+    } catch (err) {
+      const message =
+        err instanceof ApiClientError
+          ? err.message
+          : "No se pudo completar la importación en el servidor. Intenta nuevamente.";
+      setFileError(message);
     }
-
-    setConfirmedStats(summary);
-    setStep(3);
   };
 
   const previewRows = validation ? validation.rows.slice(0, MAX_PREVIEW_ROWS) : [];
@@ -475,11 +489,18 @@ export function ImportWizard() {
                     </button>
                     <button
                       type="button"
-                      disabled={validation.validCount === 0}
-                      onClick={handleConfirmImport}
-                      className="rounded-md bg-canopy px-4 py-2 text-sm font-medium text-on-canopy hover:bg-canopy-hover disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-canopy focus:ring-offset-2"
+                      disabled={validation.validCount === 0 || isImporting}
+                      onClick={() => void handleConfirmImport()}
+                      className="inline-flex items-center gap-2 rounded-md bg-canopy px-4 py-2 text-sm font-medium text-on-canopy hover:bg-canopy-hover disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-canopy focus:ring-offset-2"
                     >
-                      Confirmar e importar filas válidas ({validation.validCount})
+                      {isImporting && (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden={true} />
+                      )}
+                      <span>
+                        {isImporting
+                          ? "Enviando a la API..."
+                          : `Confirmar e importar filas válidas (${validation.validCount})`}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -501,7 +522,9 @@ export function ImportWizard() {
               />
               <div>
                 <h3 className="text-sm font-semibold text-bark">
-                  Importación aplicada en modo Datos de ejemplo ({confirmedStats.filename})
+                  {confirmedStats.fromApi
+                    ? `Importación guardada en AlToque (${confirmedStats.filename})`
+                    : `Importación aplicada en modo Datos de ejemplo (${confirmedStats.filename})`}
                 </h3>
                 <p className="mt-1 text-sm text-slate-ink tabular-nums">
                   Se aceptaron <strong>{confirmedStats.accepted}</strong> filas válidas, se rechazaron{" "}

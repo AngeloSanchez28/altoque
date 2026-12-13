@@ -1,0 +1,23 @@
+version = 0.1
+
+[default.global.parameters]
+stack_name = "altoque-backend-hackathon"
+region = "us-east-1"
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true
+resolve_s3 = true
+fail_on_empty_changeset = false
+parameter_overrides = [
+  "Stage=hackathon",
+  "CorsAllowOrigin=http://localhost:5173",
+  "SageMakerEndpointName=",
+  "BedrockModelId=amazon.nova-micro-v1:0",
+  "BudgetAlertEmail="
+]
+tags = "Project=AlToque Stage=Hackathon"

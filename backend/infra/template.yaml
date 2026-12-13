@@ -1,0 +1,254 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  AlToque Backend Serverless Infrastructure (API Gateway HTTP API, Lambda Python 3.12,
+  DynamoDB single-table, private S3 bucket, least-privilege IAM for SageMaker & Bedrock,
+  and AWS Budgets cost alert).
+
+Parameters:
+  Stage:
+    Type: String
+    Default: hackathon
+    AllowedValues: [dev, hackathon, prod]
+    Description: Entorno de despliegue para etiquetado y nombres de recursos.
+  CorsAllowOrigin:
+    Type: String
+    Default: http://localhost:5173
+    Description: Origen permitido para CORS (restringir al dominio de Amplify en produccion).
+  SageMakerEndpointName:
+    Type: String
+    Default: ""
+    Description: Nombre del endpoint de SageMaker Serverless Inference (se configura al desplegar AT-08).
+  BedrockModelId:
+    Type: String
+    Default: amazon.nova-micro-v1:0
+    Description: Identificador del modelo economico en Amazon Bedrock.
+  BudgetAlertEmail:
+    Type: String
+    Default: ""
+    Description: Correo opcional para alertas de AWS Budgets (USD 1 y USD 2 mensuales).
+
+Conditions:
+  HasBudgetEmail: !Not [!Equals [!Ref BudgetAlertEmail, ""]]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+    Timeout: 30
+    MemorySize: 512
+    Tracing: Active
+    Tags:
+      Project: AlToque
+      Stage: !Ref Stage
+
+Resources:
+  AlToqueHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref CorsAllowOrigin
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+          - Authorization
+          - X-Request-Id
+        AllowCredentials: false
+      AccessLogSettings:
+        DestinationArn: !GetAtt AlToqueHttpApiLogGroup.Arn
+        Format: '{"requestId":"$context.requestId","routeKey":"$context.routeKey","status":"$context.status","latencyMs":"$context.responseLatency"}'
+      Tags:
+        Project: AlToque
+        Stage: !Ref Stage
+
+  AlToqueHttpApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/httpapi/altoque-${Stage}"
+      RetentionInDays: 7
+      Tags:
+        - Key: Project
+          Value: AlToque
+        - Key: Stage
+          Value: !Ref Stage
+
+  AlToqueTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "altoque-main-${Stage}"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: PK
+          AttributeType: S
+        - AttributeName: SK
+          AttributeType: S
+      KeySchema:
+        - AttributeName: PK
+          KeyType: HASH
+        - AttributeName: SK
+          KeyType: RANGE
+      SSESpecification:
+        SSEEnabled: true
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: false
+      Tags:
+        - Key: Project
+          Value: AlToque
+        - Key: Stage
+          Value: !Ref Stage
+
+  AlToqueDataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "altoque-data-${Stage}-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireRawImportsAfter30Days
+            Prefix: raw/
+            Status: Enabled
+            ExpirationInDays: 30
+      Tags:
+        - Key: Project
+          Value: AlToque
+        - Key: Stage
+          Value: !Ref Stage
+
+  AlToqueApiLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/altoque-api-${Stage}"
+      RetentionInDays: 7
+      Tags:
+        - Key: Project
+          Value: AlToque
+        - Key: Stage
+          Value: !Ref Stage
+
+  AlToqueApiFunction:
+    Type: AWS::Serverless::Function
+    DependsOn: AlToqueApiLogGroup
+    Properties:
+      FunctionName: !Sub "altoque-api-${Stage}"
+      CodeUri: ../src
+      Handler: altoque_api.main.handler
+      Environment:
+        Variables:
+          APP_ENV: !Ref Stage
+          APP_VERSION: "0.1.0"
+          DEFAULT_BUSINESS_ID: BIZ-DEMO-01
+          DEFAULT_TIMEZONE: America/Lima
+          DEFAULT_CURRENCY: PEN
+          CORS_ALLOW_ORIGINS: !Ref CorsAllowOrigin
+          DYNAMODB_TABLE_NAME: !Ref AlToqueTable
+          S3_BUCKET_NAME: !Ref AlToqueDataBucket
+          SAGEMAKER_ENDPOINT_NAME: !Ref SageMakerEndpointName
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - Statement:
+            - Sid: DynamoDBTableAccess
+              Effect: Allow
+              Action:
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:UpdateItem
+                - dynamodb:DeleteItem
+                - dynamodb:Query
+                - dynamodb:BatchWriteItem
+              Resource:
+                - !GetAtt AlToqueTable.Arn
+            - Sid: S3DataBucketAccess
+              Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:PutObject
+                - s3:HeadObject
+                - s3:ListBucket
+              Resource:
+                - !GetAtt AlToqueDataBucket.Arn
+                - !Sub "${AlToqueDataBucket.Arn}/*"
+            - Sid: SageMakerInvokeEndpoint
+              Effect: Allow
+              Action:
+                - sagemaker:InvokeEndpoint
+              Resource:
+                - !Sub "arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/altoque-*"
+            - Sid: BedrockInvokeEconomicModel
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource:
+                - !Sub "arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/*"
+      Events:
+        HealthEndpoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AlToqueHttpApi
+            Path: /v1/health
+            Method: GET
+        ProxyV1:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref AlToqueHttpApi
+            Path: /v1/{proxy+}
+            Method: ANY
+
+  AlToqueMonthlyBudget:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudgetEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub "altoque-monthly-guardrail-${Stage}"
+        BudgetLimit:
+          Amount: 2
+          Unit: USD
+        TimeUnit: MONTHLY
+        BudgetType: COST
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 50
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+        - Notification:
+            NotificationType: FORECASTED
+            ComparisonOperator: GREATER_THAN
+            Threshold: 100
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref BudgetAlertEmail
+
+Outputs:
+  ApiBaseUrl:
+    Description: URL base de API Gateway HTTP API
+    Value: !Sub "https://${AlToqueHttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  HealthEndpointUrl:
+    Description: URL directa del endpoint GET /v1/health
+    Value: !Sub "https://${AlToqueHttpApi}.execute-api.${AWS::Region}.amazonaws.com/v1/health"
+  DynamoDBTableName:
+    Description: Nombre de la tabla single-table en DynamoDB
+    Value: !Ref AlToqueTable
+  S3BucketName:
+    Description: Nombre del bucket S3 privado para raw y processed
+    Value: !Ref AlToqueDataBucket
+  ApiFunctionArn:
+    Description: ARN de la funcion Lambda principal
+    Value: !GetAtt AlToqueApiFunction.Arn

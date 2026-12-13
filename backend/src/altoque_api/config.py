@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     default_business_id: str = "BIZ-DEMO-01"
     default_timezone: str = "America/Lima"
     default_currency: str = "PEN"
-    cors_allow_origins: str = "http://localhost:5173"
+    cors_allow_origins: str = "http://localhost:3000,http://localhost:5173"
 
     aws_region: str = "us-east-1"
     dynamodb_table_name: str = "altoque-main-dev"

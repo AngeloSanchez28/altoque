@@ -25,6 +25,11 @@ from altoque_api.schemas.forecasts import (
     SkuForecast,
 )
 from altoque_api.schemas.imports import ImportType, SaleRecord
+from altoque_api.schemas.scenarios import (
+    InterventionResponse,
+    ScenarioAssumptions,
+    ScenarioResponse,
+)
 
 
 def _to_int(value: Any) -> int:
@@ -65,6 +70,14 @@ class DynamoDBRepository:
     @staticmethod
     def _forecast_sk(forecast_id: str) -> str:
         return f"FORECAST#{forecast_id}"
+
+    @staticmethod
+    def _scenario_sk(scenario_id: str) -> str:
+        return f"SCENARIO#{scenario_id}"
+
+    @staticmethod
+    def _intervention_sk(intervention_id: str) -> str:
+        return f"INTERVENTION#{intervention_id}"
 
     def upsert_product(
         self,
@@ -519,6 +532,127 @@ class DynamoDBRepository:
             forecasts=sku_forecasts,
             lot_risks=lot_risks,
         )
+
+    def save_scenario(self, *, business_id: str, scenario: ScenarioResponse) -> None:
+        biz = normalize_business_id(business_id)
+        item: dict[str, Any] = {
+            "PK": self._pk(biz),
+            "SK": self._scenario_sk(scenario.scenario_id),
+            "entity_type": "SCENARIO",
+            "business_id": biz,
+            "scenario_id": scenario.scenario_id,
+            "lot_id": scenario.lot_id,
+            "forecast_id": scenario.forecast_id,
+            "sku": scenario.sku,
+            "discount_pct": scenario.discount_pct,
+            "channel": scenario.channel,
+            "demand_sensitivity": Decimal(str(scenario.demand_sensitivity)),
+            "scenario_type": scenario.scenario_type,
+            "feasible": scenario.feasible,
+            "infeasibility_reason": scenario.infeasibility_reason or "",
+            "expected_sold": scenario.expected_sold,
+            "remaining": scenario.remaining,
+            "promotional_price_cents": scenario.promotional_price_cents,
+            "revenue_cents": scenario.revenue_cents,
+            "baseline_revenue_cents": scenario.baseline_revenue_cents,
+            "total_cost_cents": scenario.total_cost_cents,
+            "intervention_cost_cents": scenario.intervention_cost_cents,
+            "lot_result_cents": scenario.lot_result_cents,
+            "baseline_result_cents": scenario.baseline_result_cents,
+            "incremental_value_cents": scenario.incremental_value_cents,
+            "currency": scenario.currency,
+            "assumptions": {
+                "formula": scenario.assumptions.formula,
+                "promo_window_end": scenario.assumptions.promo_window_end.isoformat(),
+                "sku_wide_fefo": scenario.assumptions.sku_wide_fefo,
+                "is_hypothetical_sensitivity": scenario.assumptions.is_hypothetical_sensitivity,
+            },
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+        try:
+            self._table.put_item(Item=item)
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo guardar el escenario en DynamoDB.",
+            ) from exc
+
+    def get_scenario(self, *, business_id: str, scenario_id: str) -> ScenarioResponse | None:
+        biz = normalize_business_id(business_id)
+        try:
+            res = self._table.get_item(
+                Key={"PK": self._pk(biz), "SK": self._scenario_sk(scenario_id)}
+            )
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo consultar el escenario en DynamoDB.",
+            ) from exc
+        item = res.get("Item")
+        if not item:
+            return None
+        raw_assump = item["assumptions"]
+        return ScenarioResponse(
+            scenario_id=item["scenario_id"],
+            lot_id=item["lot_id"],
+            forecast_id=item["forecast_id"],
+            sku=item["sku"],
+            discount_pct=_to_int(item["discount_pct"]),  # type: ignore[arg-type]
+            channel=item.get("channel", "store"),
+            demand_sensitivity=float(item["demand_sensitivity"]),  # type: ignore[arg-type]
+            scenario_type="hypothetical",
+            feasible=bool(item["feasible"]),
+            infeasibility_reason=item.get("infeasibility_reason") or None,
+            expected_sold=_to_int(item["expected_sold"]),
+            remaining=_to_int(item["remaining"]),
+            promotional_price_cents=_to_int(item["promotional_price_cents"]),
+            revenue_cents=_to_int(item["revenue_cents"]),
+            baseline_revenue_cents=_to_int(item["baseline_revenue_cents"]),
+            total_cost_cents=_to_int(item["total_cost_cents"]),
+            intervention_cost_cents=_to_int(item["intervention_cost_cents"]),
+            lot_result_cents=_to_int(item["lot_result_cents"]),
+            baseline_result_cents=_to_int(item["baseline_result_cents"]),
+            incremental_value_cents=_to_int(item["incremental_value_cents"]),
+            currency="PEN",
+            assumptions=ScenarioAssumptions(
+                formula=raw_assump["formula"],
+                promo_window_end=date.fromisoformat(raw_assump["promo_window_end"]),
+                sku_wide_fefo=bool(raw_assump.get("sku_wide_fefo", True)),
+                is_hypothetical_sensitivity=bool(
+                    raw_assump.get("is_hypothetical_sensitivity", True)
+                ),
+            ),
+        )
+
+    def save_intervention(
+        self, *, business_id: str, intervention: InterventionResponse
+    ) -> None:
+        biz = normalize_business_id(business_id)
+        item: dict[str, Any] = {
+            "PK": self._pk(biz),
+            "SK": self._intervention_sk(intervention.intervention_id),
+            "entity_type": "INTERVENTION",
+            "business_id": biz,
+            "intervention_id": intervention.intervention_id,
+            "scenario_id": intervention.scenario_id,
+            "lot_id": intervention.lot_id,
+            "status": intervention.status,
+            "approved_at": intervention.approved_at.isoformat(),
+            "model_version": intervention.model_version or "",
+            "scenario_type": intervention.scenario_type,
+            "approved_copy": intervention.approved_copy or "",
+            "notes": intervention.notes or "",
+        }
+        try:
+            self._table.put_item(Item=item)
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo registrar la intervencion en DynamoDB.",
+            ) from exc
 
 
 def get_repository() -> DynamoDBRepository:

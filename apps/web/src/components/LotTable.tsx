@@ -295,31 +295,31 @@ export function LotTable({
       ) : (
         /* Tabla responsiva */
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+          <table className="w-full min-w-[700px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-pale-sage bg-surface-low text-[11px] font-semibold uppercase tracking-[0.6px] text-slate-ink">
+              <tr className="border-b border-pale-sage bg-surface-low text-[11px] font-semibold uppercase tracking-[0.5px] text-slate-ink">
                 {variant === "triage" ? (
                   <>
-                    <th scope="col" className="px-5 py-3">SKU y Producto</th>
-                    <th scope="col" className="px-4 py-3">Lote</th>
-                    <th scope="col" className="px-4 py-3 text-right">Stock (uds)</th>
-                    <th scope="col" className="px-4 py-3">Vence en</th>
-                    <th scope="col" className="px-4 py-3 text-right">Unidades en riesgo FEFO</th>
-                    <th scope="col" className="px-4 py-3 text-right">Pérdida estimada (S/)</th>
-                    <th scope="col" className="px-4 py-3">Estado</th>
-                    <th scope="col" className="px-5 py-3 text-right">Acción</th>
+                    <th scope="col" className="px-4 py-3">SKU y Producto</th>
+                    <th scope="col" className="px-2.5 py-3">Lote</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">Stock</th>
+                    <th scope="col" className="px-2.5 py-3">Vence en</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">Riesgo FEFO</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">Pérdida est.</th>
+                    <th scope="col" className="px-2.5 py-3">Estado</th>
+                    <th scope="col" className="px-4 py-3 text-right">Acción</th>
                   </>
                 ) : (
                   <>
-                    <th scope="col" className="px-5 py-3">SKU</th>
-                    <th scope="col" className="px-4 py-3">Producto</th>
-                    <th scope="col" className="px-4 py-3">Lote</th>
-                    <th scope="col" className="px-4 py-3 text-right">Stock entero</th>
-                    <th scope="col" className="px-4 py-3">Vencimiento</th>
-                    <th scope="col" className="px-4 py-3 text-right">Costo (S/)</th>
-                    <th scope="col" className="px-4 py-3 text-right">Precio (S/)</th>
-                    <th scope="col" className="px-4 py-3">Estado sanitario</th>
-                    <th scope="col" className="px-5 py-3">Riesgo FEFO</th>
+                    <th scope="col" className="px-4 py-3">SKU</th>
+                    <th scope="col" className="px-2.5 py-3">Producto</th>
+                    <th scope="col" className="px-2.5 py-3">Lote</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">Stock</th>
+                    <th scope="col" className="px-2.5 py-3">Vencimiento</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">Costo</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">Precio</th>
+                    <th scope="col" className="px-2.5 py-3">Sanitario</th>
+                    <th scope="col" className="px-4 py-3">Riesgo FEFO</th>
                   </>
                 )}
               </tr>
@@ -345,7 +345,7 @@ export function LotTable({
                         key={lot.lot_id}
                         className="transition-colors duration-100 hover:bg-surface-low/80"
                       >
-                        <td className="px-5 py-3.5">
+                        <td className="px-4 py-3">
                           <Link
                             href={`/rescate/${encodeURIComponent(lot.lot_id)}`}
                             className="group focus:outline-none focus:ring-2 focus:ring-canopy rounded"
@@ -353,32 +353,32 @@ export function LotTable({
                             <p className="font-medium text-bark group-hover:text-canopy group-hover:underline">
                               {lot.name}
                             </p>
-                            <p className="text-xs text-muted-slate">{lot.sku}</p>
+                            <p className="text-[11px] text-muted-slate">{lot.sku}</p>
                           </Link>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-xs text-slate-ink">
+                        <td className="px-2.5 py-3 font-mono text-xs text-slate-ink whitespace-nowrap">
                           {lot.lot_id}
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums text-bark">
+                        <td className="px-2.5 py-3 text-right tabular-nums text-bark whitespace-nowrap">
                           {lot.quantity} uds
                         </td>
-                        <td className="px-4 py-3.5 text-slate-ink whitespace-nowrap">
+                        <td className="px-2.5 py-3 text-slate-ink whitespace-nowrap">
                           {formatExpiryCountdown(daysToExpire)}
                         </td>
-                        <td className="px-4 py-3.5 text-right font-medium tabular-nums text-bark">
+                        <td className="px-2.5 py-3 text-right font-medium tabular-nums text-bark whitespace-nowrap">
                           {unitsAtRisk} uds
                         </td>
-                        <td className="px-4 py-3.5 text-right font-semibold tabular-nums text-bark">
+                        <td className="px-2.5 py-3 text-right font-semibold tabular-nums text-bark whitespace-nowrap">
                           {formatPenFromCents(estimatedLossCents)}
                         </td>
-                        <td className="px-4 py-3.5">
+                        <td className="px-2.5 py-3">
                           <RiskBadge level={riskLevel} />
                         </td>
-                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
                           {canSimulate ? (
                             <Link
                               href={`/rescate/${encodeURIComponent(lot.lot_id)}`}
-                              className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-sheet-white px-3 py-1.5 text-xs font-medium text-canopy hover:border-canopy hover:bg-soft-canopy focus:outline-none focus:ring-2 focus:ring-canopy"
+                              className="inline-flex items-center gap-1 rounded-md border border-pale-sage bg-sheet-white px-2.5 py-1.5 text-xs font-medium text-canopy hover:border-canopy hover:bg-soft-canopy focus:outline-none focus:ring-2 focus:ring-canopy"
                             >
                               <span>Simular rescate</span>
                               <ArrowRight className="h-3.5 w-3.5" aria-hidden={true} />
@@ -389,14 +389,14 @@ export function LotTable({
                               disabled
                               aria-disabled="true"
                               title="Lote vencido o no apto para promoción"
-                              className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-md border border-pale-sage bg-surface-container px-3 py-1.5 text-xs font-medium text-muted-slate"
+                              className="inline-flex cursor-not-allowed items-center gap-1 rounded-md border border-pale-sage bg-surface-container px-2.5 py-1.5 text-xs font-medium text-muted-slate"
                             >
                               <Ban className="h-3.5 w-3.5" aria-hidden={true} />
-                              <span>Acción bloqueada</span>
+                              <span>Bloqueado</span>
                             </button>
                           ) : (
                             <span className="text-xs text-muted-slate">
-                              Sin acción requerida
+                              Sin acción
                             </span>
                           )}
                         </td>
@@ -409,36 +409,36 @@ export function LotTable({
                       key={lot.lot_id}
                       className="transition-colors duration-100 hover:bg-surface-low/80"
                     >
-                      <td className="px-5 py-3.5 font-mono text-xs font-medium text-bark">
+                      <td className="px-4 py-3 font-mono text-xs font-medium text-bark">
                         {lot.sku}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-bark">
+                      <td className="px-2.5 py-3 font-medium text-bark">
                         {lot.name}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-xs text-slate-ink">
+                      <td className="px-2.5 py-3 font-mono text-xs text-slate-ink whitespace-nowrap">
                         {lot.lot_id}
                       </td>
-                      <td className="px-4 py-3.5 text-right tabular-nums text-bark">
+                      <td className="px-2.5 py-3 text-right tabular-nums text-bark">
                         {lot.quantity}
                       </td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">
+                      <td className="px-2.5 py-3 whitespace-nowrap">
                         <p className="tabular-nums text-bark">
                           {formatIsoDateEs(lot.expires_at)}
                         </p>
-                        <p className="text-xs text-muted-slate">
+                        <p className="text-[11px] text-muted-slate">
                           {formatExpiryCountdown(daysToExpire)}
                         </p>
                       </td>
-                      <td className="px-4 py-3.5 text-right tabular-nums text-slate-ink">
+                      <td className="px-2.5 py-3 text-right tabular-nums text-slate-ink whitespace-nowrap">
                         {formatPenFromCents(lot.unit_cost_cents)}
                       </td>
-                      <td className="px-4 py-3.5 text-right font-medium tabular-nums text-bark">
+                      <td className="px-2.5 py-3 text-right font-medium tabular-nums text-bark whitespace-nowrap">
                         {formatPenFromCents(lot.unit_price_cents)}
                       </td>
-                      <td className="px-4 py-3.5">
+                      <td className="px-2.5 py-3">
                         <span
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+                            "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium whitespace-nowrap",
                             sanitary.isFit
                               ? "border-pale-sage bg-soft-canopy text-canopy"
                               : "border-[#FCA5A5] bg-[#FEE2E2] text-[#991B1B]"
@@ -452,7 +452,7 @@ export function LotTable({
                           <span>{sanitary.label}</span>
                         </span>
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-4 py-3">
                         <RiskBadge level={riskLevel} />
                       </td>
                     </tr>

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
@@ -17,6 +17,7 @@ from altoque_api.schemas.catalog import (
     normalize_sku,
 )
 from altoque_api.schemas.errors import APIError, ErrorDetail
+from altoque_api.schemas.imports import ImportType, SaleRecord
 
 
 def _to_int(value: Any) -> int:
@@ -45,6 +46,14 @@ class DynamoDBRepository:
     @staticmethod
     def _lot_sk(lot_id: str) -> str:
         return f"LOT#{lot_id}"
+
+    @staticmethod
+    def _sale_sk(sku: str, sale_date: date) -> str:
+        return f"SALE#{sku}#{sale_date.isoformat()}"
+
+    @staticmethod
+    def _import_sk(file_hash: str) -> str:
+        return f"IMPORT#{file_hash}"
 
     def upsert_product(
         self,
@@ -220,6 +229,128 @@ class DynamoDBRepository:
 
         lots.sort(key=lambda lot: (lot.expires_at, lot.received_at or date.min, lot.lot_id))
         return lots
+
+    def has_import_hash(self, *, business_id: str, file_hash: str) -> bool:
+        biz = normalize_business_id(business_id)
+        try:
+            res = self._table.get_item(
+                Key={"PK": self._pk(biz), "SK": self._import_sk(file_hash)}
+            )
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo verificar duplicados de importacion en DynamoDB.",
+            ) from exc
+        return "Item" in res
+
+    def record_import(
+        self,
+        *,
+        business_id: str,
+        import_id: str,
+        import_type: ImportType,
+        file_hash: str,
+        s3_key: str | None,
+        is_simulated: bool,
+        accepted: int,
+        rejected: int,
+        duplicates_skipped: int,
+    ) -> None:
+        biz = normalize_business_id(business_id)
+        item: dict[str, Any] = {
+            "PK": self._pk(biz),
+            "SK": self._import_sk(file_hash),
+            "entity_type": "IMPORT",
+            "import_id": import_id,
+            "import_type": import_type,
+            "file_hash": file_hash,
+            "s3_key": s3_key or "",
+            "is_simulated": is_simulated,
+            "accepted": accepted,
+            "rejected": rejected,
+            "duplicates_skipped": duplicates_skipped,
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+        try:
+            self._table.put_item(
+                Item=item,
+                ConditionExpression="attribute_not_exists(PK) AND attribute_not_exists(SK)",
+            )
+        except ClientError as exc:
+            error_code = exc.response.get("Error", {}).get("Code")
+            if error_code == "ConditionalCheckFailedException":
+                raise APIError(
+                    status_code=409,
+                    code="DUPLICATE_IMPORT",
+                    message="Este archivo CSV ya fue importado previamente.",
+                    details=[
+                        ErrorDetail(field="file_hash", message=f"Hash duplicado: {file_hash}")
+                    ],
+                ) from exc
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo registrar la auditoria de importacion en DynamoDB.",
+            ) from exc
+
+    def put_sale_if_absent(self, sale: SaleRecord) -> bool:
+        """Persist a daily SKU sale record; returns False if already present."""
+        biz = normalize_business_id(sale.business_id)
+        norm_sku = normalize_sku(sale.sku)
+        item: dict[str, Any] = {
+            "PK": self._pk(biz),
+            "SK": self._sale_sk(norm_sku, sale.date),
+            "entity_type": "SALE",
+            "business_id": biz,
+            "sku": norm_sku,
+            "date": sale.date.isoformat(),
+            "quantity": sale.quantity,
+            "unit_price_cents": sale.unit_price_cents,
+            "discount_pct": sale.discount_pct,
+        }
+        try:
+            self._table.put_item(
+                Item=item,
+                ConditionExpression="attribute_not_exists(PK) AND attribute_not_exists(SK)",
+            )
+            return True
+        except ClientError as exc:
+            error_code = exc.response.get("Error", {}).get("Code")
+            if error_code == "ConditionalCheckFailedException":
+                return False
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo guardar el registro de venta en DynamoDB.",
+            ) from exc
+
+    def list_sales(self, *, business_id: str, sku: str | None = None) -> list[SaleRecord]:
+        biz = normalize_business_id(business_id)
+        sk_prefix = f"SALE#{normalize_sku(sku)}#" if sku else "SALE#"
+        try:
+            key_expr = Key("PK").eq(self._pk(biz)) & Key("SK").begins_with(sk_prefix)
+            response = self._table.query(KeyConditionExpression=key_expr)
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo consultar ventas en DynamoDB.",
+            ) from exc
+
+        sales = [
+            SaleRecord(
+                business_id=item["business_id"],
+                sku=item["sku"],
+                date=date.fromisoformat(item["date"]),
+                quantity=_to_int(item["quantity"]),
+                unit_price_cents=_to_int(item["unit_price_cents"]),
+                discount_pct=_to_int(item.get("discount_pct", 0)),
+            )
+            for item in response.get("Items", [])
+        ]
+        sales.sort(key=lambda s: (s.sku, s.date))
+        return sales
 
     @staticmethod
     def _item_to_lot(item: dict[str, Any], *, as_of: date) -> Lot:

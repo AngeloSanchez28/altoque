@@ -3,6 +3,8 @@ import type { components } from "./api.generated";
 export type Currency = components["schemas"]["Currency"];
 export type LotStatus = components["schemas"]["LotStatus"];
 export type AnalysisStatus = components["schemas"]["AnalysisStatus"];
+export type DiscountPct = components["schemas"]["DiscountPct"];
+export type DemandSensitivity = components["schemas"]["DemandSensitivity"];
 export type ErrorDetail = components["schemas"]["ErrorDetail"];
 export type ErrorResponse = components["schemas"]["ErrorResponse"];
 export type HealthResponse = components["schemas"]["HealthResponse"];
@@ -14,6 +16,13 @@ export type Lot = components["schemas"]["Lot"];
 export type LotListResponse = components["schemas"]["LotListResponse"];
 export type ForecastResponse = components["schemas"]["ForecastResponse"];
 export type SkuForecast = components["schemas"]["SkuForecast"];
+export type ScenarioResponse = components["schemas"]["ScenarioResponse"];
+export type RecommendationResponse =
+  components["schemas"]["RecommendationResponse"];
+export type CopilotResponse = components["schemas"]["CopilotResponse"];
+export type InterventionResponse =
+  components["schemas"]["InterventionResponse"];
+export type CopilotTone = "directo" | "cercano" | "urgente";
 
 export type RiskLevel =
   | "high"

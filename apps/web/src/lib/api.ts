@@ -1,12 +1,19 @@
 import type {
+  CopilotResponse,
+  CopilotTone,
+  DemandSensitivity,
+  DiscountPct,
   ErrorDetail,
   ErrorResponse,
   ForecastResponse,
   HealthResponse,
   ImportResponse,
+  InterventionResponse,
   LotListResponse,
   LotStatus,
   ProductListResponse,
+  RecommendationResponse,
+  ScenarioResponse,
 } from "@/types/api";
 
 export const DEFAULT_BUSINESS_ID = "BIZ-DEMO-01";
@@ -206,6 +213,95 @@ export async function postForecast(params: {
       as_of: params.asOf,
       horizon_days: 3,
       ...(params.skus ? { skus: params.skus } : {}),
+    }),
+  });
+}
+
+export async function postScenario(
+  params: {
+    businessId?: string;
+    lotId: string;
+    forecastId: string;
+    discountPct: DiscountPct;
+    demandSensitivity: DemandSensitivity;
+    interventionCostCents?: number;
+  },
+  signal?: AbortSignal
+): Promise<ScenarioResponse> {
+  return requestJson<ScenarioResponse>("/v1/scenarios", {
+    method: "POST",
+    signal,
+    body: JSON.stringify({
+      business_id: params.businessId ?? DEFAULT_BUSINESS_ID,
+      lot_id: params.lotId,
+      forecast_id: params.forecastId,
+      discount_pct: params.discountPct,
+      channel: "store",
+      demand_sensitivity: params.demandSensitivity,
+      intervention_cost_cents: params.interventionCostCents ?? 0,
+    }),
+  });
+}
+
+export async function postRecommendation(
+  params: {
+    businessId?: string;
+    lotId: string;
+    forecastId: string;
+    demandSensitivity: DemandSensitivity;
+    interventionCostCents?: number;
+  },
+  signal?: AbortSignal
+): Promise<RecommendationResponse> {
+  return requestJson<RecommendationResponse>("/v1/recommendations", {
+    method: "POST",
+    signal,
+    body: JSON.stringify({
+      business_id: params.businessId ?? DEFAULT_BUSINESS_ID,
+      lot_id: params.lotId,
+      forecast_id: params.forecastId,
+      demand_sensitivity: params.demandSensitivity,
+      intervention_cost_cents: params.interventionCostCents ?? 0,
+    }),
+  });
+}
+
+export async function postCopilot(
+  params: {
+    businessId?: string;
+    scenarioId: string;
+    tone: CopilotTone;
+  },
+  signal?: AbortSignal
+): Promise<CopilotResponse> {
+  return requestJson<CopilotResponse>("/v1/copilot", {
+    method: "POST",
+    signal,
+    body: JSON.stringify({
+      business_id: params.businessId ?? DEFAULT_BUSINESS_ID,
+      scenario_id: params.scenarioId,
+      tone: params.tone,
+    }),
+  });
+}
+
+export async function postIntervention(
+  params: {
+    businessId?: string;
+    scenarioId: string;
+    approvedCopy?: string | null;
+    notes?: string | null;
+  },
+  signal?: AbortSignal
+): Promise<InterventionResponse> {
+  return requestJson<InterventionResponse>("/v1/interventions", {
+    method: "POST",
+    signal,
+    body: JSON.stringify({
+      business_id: params.businessId ?? DEFAULT_BUSINESS_ID,
+      scenario_id: params.scenarioId,
+      approved_copy: params.approvedCopy ?? null,
+      notes: params.notes ?? null,
     }),
   });
 }

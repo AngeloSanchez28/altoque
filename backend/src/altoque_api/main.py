@@ -9,19 +9,8 @@ from mangum import Mangum
 from pydantic import BaseModel
 
 from altoque_api.config import get_settings
-
-
-class ErrorDetail(BaseModel):
-    field: str | None = None
-    row: int | None = None
-    message: str
-
-
-class ErrorResponse(BaseModel):
-    code: str
-    message: str
-    details: list[ErrorDetail]
-    request_id: str
+from altoque_api.routers import catalog
+from altoque_api.schemas.errors import APIError, ErrorDetail, ErrorResponse
 
 
 class HealthResponse(BaseModel):
@@ -49,6 +38,17 @@ def create_app() -> FastAPI:
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["Content-Type", "Authorization", "X-Request-Id"],
     )
+
+    @app.exception_handler(APIError)
+    async def api_error_handler(request: Request, exc: APIError) -> JSONResponse:
+        request_id = request.headers.get("X-Request-Id") or str(uuid4())
+        payload = ErrorResponse(
+            code=exc.code,
+            message=exc.message,
+            details=exc.details,
+            request_id=request_id,
+        )
+        return JSONResponse(status_code=exc.status_code, content=payload.model_dump())
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(
@@ -80,6 +80,8 @@ def create_app() -> FastAPI:
             currency=settings.default_currency,
             timestamp=datetime.now(UTC).isoformat(),
         )
+
+    app.include_router(catalog.router)
 
     return app
 

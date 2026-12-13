@@ -1,0 +1,258 @@
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+import boto3
+from boto3.dynamodb.conditions import Key
+from botocore.exceptions import ClientError
+
+from altoque_api.config import get_settings
+from altoque_api.domain.horizon import classify_lot_analysis_status, get_lima_today
+from altoque_api.schemas.catalog import (
+    CreateLotRequest,
+    Lot,
+    LotStatus,
+    Product,
+    normalize_business_id,
+    normalize_sku,
+)
+from altoque_api.schemas.errors import APIError, ErrorDetail
+
+
+def _to_int(value: Any) -> int:
+    if isinstance(value, Decimal):
+        return int(value)
+    return int(value)
+
+
+class DynamoDBRepository:
+    """Single-table DynamoDB repository for AlToque entities."""
+
+    def __init__(self, *, table_name: str, region_name: str) -> None:
+        self._table_name = table_name
+        self._region_name = region_name
+        self._dynamodb = boto3.resource("dynamodb", region_name=region_name)
+        self._table = self._dynamodb.Table(table_name)
+
+    @staticmethod
+    def _pk(business_id: str) -> str:
+        return f"BUSINESS#{business_id}"
+
+    @staticmethod
+    def _product_sk(sku: str) -> str:
+        return f"PRODUCT#{sku}"
+
+    @staticmethod
+    def _lot_sk(lot_id: str) -> str:
+        return f"LOT#{lot_id}"
+
+    def upsert_product(
+        self,
+        *,
+        business_id: str,
+        sku: str,
+        name: str,
+        unit: str = "unit",
+        unit_weight_g: int | None = None,
+    ) -> Product:
+        biz = normalize_business_id(business_id)
+        norm_sku = normalize_sku(sku)
+        product_id = f"PROD-{norm_sku}"
+        item: dict[str, Any] = {
+            "PK": self._pk(biz),
+            "SK": self._product_sk(norm_sku),
+            "entity_type": "PRODUCT",
+            "product_id": product_id,
+            "business_id": biz,
+            "sku": norm_sku,
+            "name": name.strip(),
+            "unit": unit,
+        }
+        if unit_weight_g is not None:
+            item["unit_weight_g"] = unit_weight_g
+
+        try:
+            self._table.put_item(Item=item)
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo guardar el producto en DynamoDB.",
+            ) from exc
+
+        return Product(
+            product_id=product_id,
+            business_id=biz,
+            sku=norm_sku,
+            name=item["name"],
+            unit=unit,
+            unit_weight_g=unit_weight_g,
+        )
+
+    def list_products(self, *, business_id: str, sku: str | None = None) -> list[Product]:
+        biz = normalize_business_id(business_id)
+        sk_prefix = self._product_sk(normalize_sku(sku)) if sku else "PRODUCT#"
+        try:
+            key_expr = Key("PK").eq(self._pk(biz)) & Key("SK").begins_with(sk_prefix)
+            response = self._table.query(KeyConditionExpression=key_expr)
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo consultar productos en DynamoDB.",
+            ) from exc
+
+        products: list[Product] = []
+        for item in response.get("Items", []):
+            if sku and item.get("sku") != normalize_sku(sku):
+                continue
+            products.append(
+                Product(
+                    product_id=item["product_id"],
+                    business_id=item["business_id"],
+                    sku=item["sku"],
+                    name=item["name"],
+                    unit=item.get("unit", "unit"),
+                    unit_weight_g=_to_int(item["unit_weight_g"])
+                    if "unit_weight_g" in item
+                    else None,
+                )
+            )
+        products.sort(key=lambda p: p.sku)
+        return products
+
+    def create_lot(self, payload: CreateLotRequest, *, as_of: date | None = None) -> Lot:
+        reference_date = as_of or get_lima_today()
+        product = self.upsert_product(
+            business_id=payload.business_id,
+            sku=payload.sku,
+            name=payload.name,
+        )
+        received_at = payload.received_at or reference_date
+        item: dict[str, Any] = {
+            "PK": self._pk(payload.business_id),
+            "SK": self._lot_sk(payload.lot_id),
+            "entity_type": "LOT",
+            "lot_id": payload.lot_id,
+            "product_id": product.product_id,
+            "business_id": payload.business_id,
+            "sku": payload.sku,
+            "name": payload.name,
+            "quantity": payload.quantity,
+            "received_at": received_at.isoformat(),
+            "expires_at": payload.expires_at.isoformat(),
+            "unit_cost_cents": payload.unit_cost_cents,
+            "unit_price_cents": payload.unit_price_cents,
+            "status": payload.status,
+            "currency": "PEN",
+        }
+
+        try:
+            self._table.put_item(
+                Item=item,
+                ConditionExpression="attribute_not_exists(PK) AND attribute_not_exists(SK)",
+            )
+        except ClientError as exc:
+            error_code = exc.response.get("Error", {}).get("Code")
+            if error_code == "ConditionalCheckFailedException":
+                raise APIError(
+                    status_code=409,
+                    code="LOT_ALREADY_EXISTS",
+                    message=f"El lote '{payload.lot_id}' ya existe para el negocio.",
+                    details=[
+                        ErrorDetail(field="lot_id", message="Identificador de lote duplicado")
+                    ],
+                ) from exc
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo registrar el lote en DynamoDB.",
+            ) from exc
+
+        return self._item_to_lot(item, as_of=reference_date)
+
+    def get_lot(self, *, business_id: str, lot_id: str, as_of: date | None = None) -> Lot | None:
+        biz = normalize_business_id(business_id)
+        try:
+            response = self._table.get_item(Key={"PK": self._pk(biz), "SK": self._lot_sk(lot_id)})
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo consultar el lote en DynamoDB.",
+            ) from exc
+
+        item = response.get("Item")
+        if not item:
+            return None
+        return self._item_to_lot(item, as_of=as_of or get_lima_today())
+
+    def list_lots(
+        self,
+        *,
+        business_id: str,
+        status: LotStatus | None = None,
+        sku: str | None = None,
+        as_of: date | None = None,
+    ) -> list[Lot]:
+        biz = normalize_business_id(business_id)
+        norm_sku = normalize_sku(sku) if sku else None
+        reference_date = as_of or get_lima_today()
+        try:
+            response = self._table.query(
+                KeyConditionExpression=Key("PK").eq(self._pk(biz)) & Key("SK").begins_with("LOT#")
+            )
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo listar lotes en DynamoDB.",
+            ) from exc
+
+        lots: list[Lot] = []
+        for item in response.get("Items", []):
+            lot = self._item_to_lot(item, as_of=reference_date)
+            if norm_sku and lot.sku != norm_sku:
+                continue
+            if status and lot.status != status:
+                continue
+            lots.append(lot)
+
+        lots.sort(key=lambda lot: (lot.expires_at, lot.received_at or date.min, lot.lot_id))
+        return lots
+
+    @staticmethod
+    def _item_to_lot(item: dict[str, Any], *, as_of: date) -> Lot:
+        expires_at = date.fromisoformat(item["expires_at"])
+        received_at = date.fromisoformat(item["received_at"]) if item.get("received_at") else None
+        raw_status: LotStatus = item.get("status", "fit")
+        analysis_status = classify_lot_analysis_status(
+            status=raw_status,
+            expires_at=expires_at,
+            as_of=as_of,
+        )
+        effective_status: LotStatus = "expired" if analysis_status == "expired" else raw_status
+        return Lot(
+            lot_id=item["lot_id"],
+            product_id=item["product_id"],
+            business_id=item["business_id"],
+            sku=item["sku"],
+            name=item["name"],
+            quantity=_to_int(item["quantity"]),
+            received_at=received_at,
+            expires_at=expires_at,
+            unit_cost_cents=_to_int(item["unit_cost_cents"]),
+            unit_price_cents=_to_int(item["unit_price_cents"]),
+            status=effective_status,
+            analysis_status=analysis_status,
+            currency="PEN",
+            risk=None,
+        )
+
+
+def get_repository() -> DynamoDBRepository:
+    settings = get_settings()
+    return DynamoDBRepository(
+        table_name=settings.dynamodb_table_name,
+        region_name=settings.aws_region,
+    )

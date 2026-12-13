@@ -11,12 +11,19 @@ from altoque_api.domain.horizon import classify_lot_analysis_status, get_lima_to
 from altoque_api.schemas.catalog import (
     CreateLotRequest,
     Lot,
+    LotRiskSummary,
     LotStatus,
     Product,
     normalize_business_id,
     normalize_sku,
 )
 from altoque_api.schemas.errors import APIError, ErrorDetail
+from altoque_api.schemas.forecasts import (
+    DailyForecastPoint,
+    ForecastResponse,
+    LotRiskItem,
+    SkuForecast,
+)
 from altoque_api.schemas.imports import ImportType, SaleRecord
 
 
@@ -54,6 +61,10 @@ class DynamoDBRepository:
     @staticmethod
     def _import_sk(file_hash: str) -> str:
         return f"IMPORT#{file_hash}"
+
+    @staticmethod
+    def _forecast_sk(forecast_id: str) -> str:
+        return f"FORECAST#{forecast_id}"
 
     def upsert_product(
         self,
@@ -363,6 +374,16 @@ class DynamoDBRepository:
             as_of=as_of,
         )
         effective_status: LotStatus = "expired" if analysis_status == "expired" else raw_status
+        raw_risk = item.get("risk")
+        risk_summary: LotRiskSummary | None = None
+        if isinstance(raw_risk, dict):
+            risk_summary = LotRiskSummary(
+                forecast_id=raw_risk["forecast_id"],
+                units_at_risk=_to_int(raw_risk["units_at_risk"]),
+                expected_sold_base=_to_int(raw_risk["expected_sold_base"]),
+                estimated_loss_cents=_to_int(raw_risk["estimated_loss_cents"]),
+                analysis_status=raw_risk["analysis_status"],
+            )
         return Lot(
             lot_id=item["lot_id"],
             product_id=item["product_id"],
@@ -377,7 +398,126 @@ class DynamoDBRepository:
             status=effective_status,
             analysis_status=analysis_status,
             currency="PEN",
-            risk=None,
+            risk=risk_summary,
+        )
+
+    def save_forecast(self, forecast: ForecastResponse) -> None:
+        biz = normalize_business_id(forecast.business_id)
+        item: dict[str, Any] = {
+            "PK": self._pk(biz),
+            "SK": self._forecast_sk(forecast.forecast_id),
+            "entity_type": "FORECAST",
+            "forecast_id": forecast.forecast_id,
+            "business_id": biz,
+            "as_of": forecast.as_of.isoformat(),
+            "timezone": forecast.timezone,
+            "horizon_days": forecast.horizon_days,
+            "model_version": forecast.model_version,
+            "forecasts": [
+                {
+                    "sku": sf.sku,
+                    "product_id": sf.product_id,
+                    "model_version": sf.model_version,
+                    "daily_predictions": [
+                        {
+                            "day_offset": p.day_offset,
+                            "date": p.date.isoformat(),
+                            "expected_units": Decimal(str(p.expected_units)),
+                        }
+                        for p in sf.daily_predictions
+                    ],
+                }
+                for sf in forecast.forecasts
+            ],
+            "lot_risks": [
+                {
+                    "lot_id": lr.lot_id,
+                    "sku": lr.sku,
+                    "units_at_risk": lr.units_at_risk,
+                    "expected_sold_base": lr.expected_sold_base,
+                    "estimated_loss_cents": lr.estimated_loss_cents,
+                    "analysis_status": lr.analysis_status,
+                }
+                for lr in forecast.lot_risks
+            ],
+            "created_at": datetime.now(UTC).isoformat(),
+        }
+        try:
+            self._table.put_item(Item=item)
+            for lr in forecast.lot_risks:
+                self._table.update_item(
+                    Key={"PK": self._pk(biz), "SK": self._lot_sk(lr.lot_id)},
+                    UpdateExpression="SET #risk = :risk",
+                    ExpressionAttributeNames={"#risk": "risk"},
+                    ExpressionAttributeValues={
+                        ":risk": {
+                            "forecast_id": forecast.forecast_id,
+                            "units_at_risk": lr.units_at_risk,
+                            "expected_sold_base": lr.expected_sold_base,
+                            "estimated_loss_cents": lr.estimated_loss_cents,
+                            "analysis_status": lr.analysis_status,
+                        }
+                    },
+                )
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo guardar el pronostico en DynamoDB.",
+            ) from exc
+
+    def get_forecast(self, *, business_id: str, forecast_id: str) -> ForecastResponse | None:
+        biz = normalize_business_id(business_id)
+        try:
+            res = self._table.get_item(
+                Key={"PK": self._pk(biz), "SK": self._forecast_sk(forecast_id)}
+            )
+        except ClientError as exc:
+            raise APIError(
+                status_code=503,
+                code="DYNAMODB_UNAVAILABLE",
+                message="No se pudo consultar el pronostico en DynamoDB.",
+            ) from exc
+        item = res.get("Item")
+        if not item:
+            return None
+
+        sku_forecasts = [
+            SkuForecast(
+                sku=sf["sku"],
+                product_id=sf["product_id"],
+                model_version=sf["model_version"],
+                daily_predictions=[
+                    DailyForecastPoint(
+                        day_offset=_to_int(p["day_offset"]),
+                        date=date.fromisoformat(p["date"]),
+                        expected_units=float(p["expected_units"]),
+                    )
+                    for p in sf["daily_predictions"]
+                ],
+            )
+            for sf in item.get("forecasts", [])
+        ]
+        lot_risks = [
+            LotRiskItem(
+                lot_id=lr["lot_id"],
+                sku=lr["sku"],
+                units_at_risk=_to_int(lr["units_at_risk"]),
+                expected_sold_base=_to_int(lr["expected_sold_base"]),
+                estimated_loss_cents=_to_int(lr["estimated_loss_cents"]),
+                analysis_status=lr["analysis_status"],
+            )
+            for lr in item.get("lot_risks", [])
+        ]
+        return ForecastResponse(
+            forecast_id=item["forecast_id"],
+            business_id=item["business_id"],
+            as_of=date.fromisoformat(item["as_of"]),
+            timezone=item.get("timezone", "America/Lima"),
+            horizon_days=3,
+            model_version=item["model_version"],
+            forecasts=sku_forecasts,
+            lot_risks=lot_risks,
         )
 
 

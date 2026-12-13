@@ -9,7 +9,7 @@ from mangum import Mangum
 from pydantic import BaseModel
 
 from altoque_api.config import get_settings
-from altoque_api.routers import catalog, imports
+from altoque_api.routers import catalog, forecasts, imports
 from altoque_api.schemas.errors import APIError, ErrorDetail, ErrorResponse
 
 
@@ -83,6 +83,7 @@ def create_app() -> FastAPI:
 
     app.include_router(catalog.router)
     app.include_router(imports.router)
+    app.include_router(forecasts.router)
 
     return app
 

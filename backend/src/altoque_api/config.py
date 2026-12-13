@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     s3_bucket_name: str = "altoque-data-dev"
     sagemaker_endpoint_name: str = ""
     bedrock_model_id: str = "amazon.nova-micro-v1:0"
+    bedrock_allow_labeled_fallback: bool = False
 
     @property
     def cors_origins_list(self) -> list[str]:

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { FileSpreadsheet, RefreshCw, Sparkles } from "lucide-react";
 import { KPIStat } from "@/components/KPIStat";
 import { LotTable } from "@/components/LotTable";
+import { ServiceUnavailableBanner } from "@/components/ServiceUnavailableBanner";
 import { formatPenFromCents } from "@/lib/format";
 import { useInventory } from "@/lib/inventory-store";
 
@@ -13,11 +14,16 @@ export default function HomePage() {
     lots,
     meta,
     kpiSummary,
+    isLoadingLots,
     isRecalculating,
+    apiError,
     lastForecastNotice,
-    runDemoForecast,
+    runForecast,
+    retryLots,
     resetDemoData,
   } = useInventory();
+
+  const isBusy = isLoadingLots || isRecalculating;
 
   return (
     <>
@@ -45,7 +51,7 @@ export default function HomePage() {
           </Link>
           <button
             type="button"
-            onClick={runDemoForecast}
+            onClick={() => void runForecast()}
             disabled={isRecalculating}
             className="inline-flex items-center gap-2 rounded-md bg-canopy px-4 py-2.5 text-sm font-medium text-on-canopy hover:bg-canopy-hover disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-canopy focus:ring-offset-2"
           >
@@ -60,7 +66,17 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Aviso tras ejecutar pronóstico demo */}
+      {/* Banner 503 / Error API */}
+      <ServiceUnavailableBanner
+        error={apiError}
+        onRetry={() => {
+          retryLots();
+          void runForecast();
+        }}
+        isRetrying={isRecalculating}
+      />
+
+      {/* Aviso tras ejecutar pronóstico */}
       {lastForecastNotice && (
         <div
           role="status"
@@ -81,20 +97,20 @@ export default function HomePage() {
           value={formatPenFromCents(kpiSummary.capital_at_risk_cents)}
           subtitle={`${kpiSummary.critical_lots_count} lotes críticos dentro del horizonte`}
           accent="danger"
-          isLoading={isRecalculating}
+          isLoading={isBusy}
         />
         <KPIStat
           eyebrow="Recuperación estimada"
           value={formatPenFromCents(kpiSummary.estimated_recovery_cents)}
           subtitle="Escenarios hipotéticos factibles (sin vender bajo costo)"
           accent="canopy"
-          isLoading={isRecalculating}
+          isLoading={isBusy}
         />
         <KPIStat
           eyebrow="Lotes críticos hoy"
           value={`${kpiSummary.critical_lots_count} lotes`}
           subtitle={`${kpiSummary.units_at_risk_fefo} unidades en riesgo FEFO`}
-          isLoading={isRecalculating}
+          isLoading={isBusy}
         />
       </section>
 
@@ -105,7 +121,7 @@ export default function HomePage() {
         variant="triage"
         title="Lotes ordenados por pérdida esperada y urgencia"
         subtitle="Priorización FEFO calculada sobre demanda diaria esperada en tienda"
-        isLoading={isRecalculating}
+        isLoading={isBusy}
         onResetDemo={resetDemoData}
       />
     </>

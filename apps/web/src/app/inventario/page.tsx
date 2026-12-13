@@ -4,11 +4,21 @@ import React from "react";
 import Link from "next/link";
 import { FileSpreadsheet, RotateCcw, Trash2 } from "lucide-react";
 import { LotTable } from "@/components/LotTable";
+import { ServiceUnavailableBanner } from "@/components/ServiceUnavailableBanner";
 import { useInventory } from "@/lib/inventory-store";
 
 export default function InventarioPage() {
-  const { lots, meta, isRecalculating, clearLots, resetDemoData } =
-    useInventory();
+  const {
+    lots,
+    meta,
+    isLiveApi,
+    isLoadingLots,
+    isRecalculating,
+    apiError,
+    retryLots,
+    clearLots,
+    resetDemoData,
+  } = useInventory();
 
   return (
     <>
@@ -26,25 +36,26 @@ export default function InventarioPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {lots.length > 0 ? (
-            <button
-              type="button"
-              onClick={clearLots}
-              className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-sheet-white px-3 py-2 text-xs font-medium text-slate-ink hover:bg-surface-container hover:text-bark focus:outline-none focus:ring-2 focus:ring-canopy"
-            >
-              <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
-              <span>Simular vacío</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={resetDemoData}
-              className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-sheet-white px-3 py-2 text-xs font-medium text-bark hover:bg-surface-container focus:outline-none focus:ring-2 focus:ring-canopy"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden={true} />
-              <span>Restaurar ejemplo</span>
-            </button>
-          )}
+          {!isLiveApi &&
+            (lots.length > 0 ? (
+              <button
+                type="button"
+                onClick={clearLots}
+                className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-sheet-white px-3 py-2 text-xs font-medium text-slate-ink hover:bg-surface-container hover:text-bark focus:outline-none focus:ring-2 focus:ring-canopy"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden={true} />
+                <span>Simular vacío</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={resetDemoData}
+                className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-sheet-white px-3 py-2 text-xs font-medium text-bark hover:bg-surface-container focus:outline-none focus:ring-2 focus:ring-canopy"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden={true} />
+                <span>Restaurar ejemplo</span>
+              </button>
+            ))}
           <Link
             href="/importar"
             className="inline-flex items-center gap-2 rounded-md bg-canopy px-4 py-2 text-sm font-medium text-on-canopy hover:bg-canopy-hover focus:outline-none focus:ring-2 focus:ring-canopy focus:ring-offset-2"
@@ -55,13 +66,19 @@ export default function InventarioPage() {
         </div>
       </header>
 
+      <ServiceUnavailableBanner
+        error={apiError}
+        onRetry={retryLots}
+        isRetrying={isLoadingLots}
+      />
+
       <LotTable
         lots={lots}
         asOfIso={meta.as_of}
         variant="inventory"
         title="Inventario actual (/inventario)"
         subtitle="Maestro de lotes activos en tienda con estado sanitario y clasificación de riesgo FEFO"
-        isLoading={isRecalculating}
+        isLoading={isLoadingLots || isRecalculating}
         onResetDemo={resetDemoData}
       />
     </>

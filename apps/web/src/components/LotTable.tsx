@@ -346,8 +346,15 @@ export function LotTable({
                         className="transition-colors duration-100 hover:bg-surface-low/80"
                       >
                         <td className="px-5 py-3.5">
-                          <p className="font-medium text-bark">{lot.name}</p>
-                          <p className="text-xs text-muted-slate">{lot.sku}</p>
+                          <Link
+                            href={`/rescate/${encodeURIComponent(lot.lot_id)}`}
+                            className="group focus:outline-none focus:ring-2 focus:ring-canopy rounded"
+                          >
+                            <p className="font-medium text-bark group-hover:text-canopy group-hover:underline">
+                              {lot.name}
+                            </p>
+                            <p className="text-xs text-muted-slate">{lot.sku}</p>
+                          </Link>
                         </td>
                         <td className="px-4 py-3.5 font-mono text-xs text-slate-ink">
                           {lot.lot_id}
@@ -370,7 +377,7 @@ export function LotTable({
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           {canSimulate ? (
                             <Link
-                              href={`/rescate?lote=${encodeURIComponent(lot.lot_id)}`}
+                              href={`/rescate/${encodeURIComponent(lot.lot_id)}`}
                               className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-sheet-white px-3 py-1.5 text-xs font-medium text-canopy hover:border-canopy hover:bg-soft-canopy focus:outline-none focus:ring-2 focus:ring-canopy"
                             >
                               <span>Simular rescate</span>

@@ -1,12 +1,7 @@
 "use client";
 
 import React from "react";
-import {
-  AlertCircle,
-  Loader2,
-  ShieldCheck,
-} from "lucide-react";
-import { formatPenFromCents } from "@/lib/format";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { DemandSensitivity, DiscountPct } from "@/types/api";
 
@@ -28,7 +23,6 @@ interface ScenarioSliderProps {
   recommendedDiscountPct: DiscountPct | null;
   channel: PromoChannelLabel;
   sensitivity: DemandSensitivity;
-  unitCostCents: number;
   isSimulating: boolean;
   errorMessage: string | null;
   onDiscountChange: (value: DiscountPct) => void;
@@ -41,7 +35,6 @@ export function ScenarioSlider({
   recommendedDiscountPct,
   channel,
   sensitivity,
-  unitCostCents,
   isSimulating,
   errorMessage,
   onDiscountChange,
@@ -218,18 +211,6 @@ export function ScenarioSlider({
             })}
           </div>
         </div>
-      </div>
-
-      {/* Restricción MVP de margen */}
-      <div className="flex items-start gap-2 rounded-md border border-pale-sage bg-surface-low px-3.5 py-2.5 text-xs text-slate-ink">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-canopy" aria-hidden={true} />
-        <span>
-          <strong className="text-bark">Restricción MVP:</strong> no vender por debajo del costo unitario (
-          <span className="font-semibold tabular-nums text-bark">
-            {formatPenFromCents(unitCostCents)}
-          </span>
-          ). La respuesta al descuento es una simulación hipotética, no elasticidad calibrada.
-        </span>
       </div>
 
       {/* Error controlado (409 / 422 / 503) */}

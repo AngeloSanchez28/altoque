@@ -355,7 +355,6 @@ function LotDetailContent() {
                 recommendedDiscountPct={recommendedDiscountPct}
                 channel={channel}
                 sensitivity={sensitivity}
-                unitCostCents={lot.unit_cost_cents}
                 isSimulating={isSimulating}
                 errorMessage={simError}
                 onDiscountChange={setDiscountPct}

@@ -30,10 +30,7 @@ export default function HomePage() {
       {/* Encabezado */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.7px] text-canopy">
-            Centro de rescate · Horizonte D+1 a D+3
-          </p>
-          <h1 className="mt-1 text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-bark sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-bark sm:text-[32px] sm:leading-[38px]">
             Inventario prioritario por vencer
           </h1>
           <p className="mt-1 text-sm text-slate-ink">
@@ -120,7 +117,6 @@ export default function HomePage() {
         asOfIso={meta.as_of}
         variant="triage"
         title="Lotes ordenados por pérdida esperada y urgencia"
-        subtitle="Priorización FEFO calculada sobre demanda diaria esperada en tienda"
         isLoading={isBusy}
         onResetDemo={resetDemoData}
       />

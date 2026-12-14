@@ -24,10 +24,7 @@ export default function InventarioPage() {
     <>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.7px] text-canopy">
-            Maestro de lotes · {meta.timezone}
-          </p>
-          <h1 className="mt-1 text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-bark sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-bark sm:text-[32px] sm:leading-[38px]">
             Inventario actual
           </h1>
           <p className="mt-1 text-sm text-slate-ink">
@@ -76,8 +73,7 @@ export default function InventarioPage() {
         lots={lots}
         asOfIso={meta.as_of}
         variant="inventory"
-        title="Inventario actual (/inventario)"
-        subtitle="Maestro de lotes activos en tienda con estado sanitario y clasificación de riesgo FEFO"
+        title="Inventario actual"
         isLoading={isLoadingLots || isRecalculating}
         onResetDemo={resetDemoData}
       />

@@ -24,10 +24,7 @@ export default function RescatePage() {
     <>
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.7px] text-canopy">
-            Centro de rescate · Priorización FEFO
-          </p>
-          <h1 className="mt-1 text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-bark sm:text-[32px] sm:leading-[38px]">
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.4px] text-bark sm:text-[32px] sm:leading-[38px]">
             Centro de rescate de lotes
           </h1>
           <p className="mt-1 text-sm text-slate-ink">
@@ -84,7 +81,6 @@ export default function RescatePage() {
         asOfIso={meta.as_of}
         variant="triage"
         title="Cola priorizada de rescate FEFO"
-        subtitle="Ordenada por pérdida esperada y urgencia (días para vencer). Haz clic en Simular rescate para abrir el gráfico de pronóstico."
         isLoading={isLoadingLots || isRecalculating}
         onResetDemo={resetDemoData}
       />

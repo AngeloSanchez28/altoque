@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   FileSpreadsheet,
-  FlaskConical,
   LayoutDashboard,
   Leaf,
   Menu,
@@ -62,12 +61,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="flex items-center gap-2">
-          {meta.is_simulated && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-medium text-[#92400E]">
-              <FlaskConical className="h-3 w-3" aria-hidden={true} />
-              <span>{meta.badge_label}</span>
-            </span>
-          )}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -156,26 +149,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               );
             })}
           </nav>
-        </div>
-
-        {/* Pie con badge explícito de Datos de ejemplo + metadatos del modelo */}
-        <div className="mt-8 border-t border-on-canopy/15 pt-4 space-y-2.5">
-          {meta.is_simulated && (
-            <div
-              role="status"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-medium text-[#92400E]"
-            >
-              <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
-              <span>{meta.badge_label}</span>
-            </div>
-          )}
-          <div className="space-y-0.5 text-[11px] leading-4 text-canopy-muted">
-            <p>
-              Modelo: <span className="font-medium text-on-canopy">{meta.model_version}</span>
-            </p>
-            <p>Corte (as_of): {meta.as_of_display}</p>
-            <p>Moneda: {meta.currency} · {meta.timezone}</p>
-          </div>
         </div>
       </aside>
 

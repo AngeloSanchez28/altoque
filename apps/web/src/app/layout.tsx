@@ -13,7 +13,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AlToque — Copiloto de Inventario Perecible",
+  title: "AlToque",
   description:
     "Rescata tu inventario antes de que venza. Pronóstico a 3 días, priorización FEFO y simulación de descuentos para comercios.",
 };

@@ -157,9 +157,7 @@ export function CopilotCard({
     }
   };
 
-  const stopReorderAdvice =
-    copilot?.rescue_plan[0] ??
-    `Pausar reposición de ${lot.name} hasta agotar ${lot.lot_id}.`;
+  const stopReorderAdvice = `Pausar nuevos pedidos de ${lot.name} hasta agotar el lote ${lot.lot_id} (${lot.quantity} uds en stock).`;
 
   return (
     <section

@@ -188,9 +188,6 @@ export function ImportWizard() {
             <h2 className="text-lg font-semibold text-bark">
               Asistente de importación CSV
             </h2>
-            <p className="text-[13px] text-slate-ink">
-              Validación en cliente con PapaParse + Zod antes de enviar a la API.
-            </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button

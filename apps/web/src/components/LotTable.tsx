@@ -30,7 +30,7 @@ interface LotTableProps {
   asOfIso: string;
   variant: "triage" | "inventory";
   title: string;
-  subtitle: string;
+  subtitle?: string;
   isLoading?: boolean;
   onResetDemo?: () => void;
 }
@@ -150,7 +150,9 @@ export function LotTable({
             <h2 className="text-lg font-semibold leading-7 tracking-[-0.2px] text-bark">
               {title}
             </h2>
-            <p className="text-[13px] text-slate-ink">{subtitle}</p>
+            {subtitle && (
+              <p className="text-[13px] text-slate-ink">{subtitle}</p>
+            )}
           </div>
           <p className="text-xs font-medium text-muted-slate tabular-nums">
             Mostrando {filteredLots.length} de {lots.length} lotes

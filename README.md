@@ -6,7 +6,6 @@
 
 Copiloto predictivo 100% serverless en AWS que transforma ventas e inventario perecible en decisiones comerciales concretas para reducir la merma.
 
-[![Demo en vivo](https://img.shields.io/badge/Demo%20en%20vivo-AWS%20Amplify-104336?style=for-the-badge)](https://altoque.amplify.app/)
 [![Stack](https://img.shields.io/badge/AWS-Serverless-FF9900?style=for-the-badge)](#arquitectura-en-aws)
 [![Frontend](https://img.shields.io/badge/Frontend-Next.js%20%7C%20TypeScript-000000?style=for-the-badge)](#stack-tecnológico)
 [![Backend](https://img.shields.io/badge/Backend-FastAPI%20%7C%20Python%203.12-009688?style=for-the-badge)](#stack-tecnológico)
@@ -18,7 +17,7 @@ Copiloto predictivo 100% serverless en AWS que transforma ventas e inventario pe
 ## Enlaces de entrega
 
 - **Aplicación web funcional (AWS Amplify):** https://altoque.amplify.app/
-- **Video de presentación (≤ 5 min):** _[Agregar enlace del video final aquí]_
+- **Video de presentación (≤ 5 min):** https://drive.google.com/file/d/1u6hsBIlIWSX70YfW4rvsdWzRREwKEqJW/view?usp=sharing
 - **Contrato OpenAPI v1:** [`contracts/openapi.yaml`](./contracts/openapi.yaml)
 - **Fixtures CSV de prueba:** [`fixtures/demo/`](./fixtures/demo/)
 

@@ -105,7 +105,9 @@ export function ImportWizard() {
         ? SAMPLE_PRODUCTS_LOTS_CSV
         : SAMPLE_SALES_CSV;
     const filename =
-      importType === "products_lots" ? "products_lots.csv" : "sales.csv";
+      importType === "products_lots"
+        ? "plantilla_inventario.csv"
+        : "plantilla_ventas.csv";
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -124,8 +126,8 @@ export function ImportWizard() {
         : SAMPLE_SALES_CSV;
     const filename =
       importType === "products_lots"
-        ? "products_lots_ejemplo.csv"
-        : "sales_ejemplo.csv";
+        ? "inventario_ejemplo.csv"
+        : "ventas_ejemplo.csv";
     processCsvText(csv, filename, importType);
   };
 
@@ -196,7 +198,7 @@ export function ImportWizard() {
               className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-surface-low px-3 py-1.5 text-xs font-medium text-bark hover:bg-surface-container focus:outline-none focus:ring-2 focus:ring-canopy"
             >
               <FlaskConical className="h-3.5 w-3.5 text-canopy" aria-hidden={true} />
-              <span>Cargar CSV de ejemplo</span>
+              <span>Cargar archivo de ejemplo</span>
             </button>
             <button
               type="button"
@@ -267,11 +269,11 @@ export function ImportWizard() {
               [
                 {
                   id: "products_lots",
-                  label: "Productos y lotes (products_lots.csv)",
+                  label: "Inventario de productos y lotes",
                 },
                 {
                   id: "sales",
-                  label: "Ventas históricas (sales.csv)",
+                  label: "Registro de ventas diarias",
                 },
               ] as const
             ).map((option) => {
@@ -327,7 +329,11 @@ export function ImportWizard() {
             <Upload className="h-5 w-5" aria-hidden={true} />
           </div>
           <p className="mt-3 text-sm font-semibold text-bark">
-            Arrastra tu archivo {importType === "products_lots" ? "products_lots.csv" : "sales.csv"} aquí
+            Arrastra tu archivo de{" "}
+            {importType === "products_lots"
+              ? "inventario y lotes"
+              : "ventas diarias"}{" "}
+            aquí
           </p>
           <p className="mt-1 text-xs text-slate-ink">
             Máx. 5 MB · UTF-8 (con o sin BOM) · Separador coma o punto y coma · Fechas ISO (YYYY-MM-DD) · Montos en S/

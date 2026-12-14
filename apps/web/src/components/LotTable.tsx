@@ -251,10 +251,10 @@ export function LotTable({
             <FileSpreadsheet className="h-6 w-6" aria-hidden={true} />
           </div>
           <h3 className="mt-4 text-base font-semibold text-bark">
-            Aún no tienes inventario, carga tu CSV de ejemplo
+            Aún no tienes inventario registrado
           </h3>
           <p className="mt-1 max-w-md text-sm text-slate-ink">
-            Importa tu archivo <code className="rounded bg-surface-container px-1.5 py-0.5 text-xs">products_lots.csv</code> para calcular el riesgo de los próximos 3 días y priorizar rescates.
+            Sube tu archivo de inventario en formato CSV para calcular el riesgo de los próximos 3 días y priorizar rescates.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link

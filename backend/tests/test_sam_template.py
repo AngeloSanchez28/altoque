@@ -50,8 +50,12 @@ def test_sam_template_defines_core_serverless_resources_and_runtime() -> None:
 
     fn_props = resources["AlToqueApiFunction"]["Properties"]
     assert fn_props["Handler"] == "altoque_api.main.handler"
+    assert fn_props["PackageType"] == "Zip"
     assert fn_props["CodeUri"] == "../src"
     assert (BACKEND_ROOT / "src" / "requirements.txt").is_file()
+    assert (BACKEND_ROOT / "infra" / "build_lambda_zip.ps1").is_file()
+    env_vars = fn_props["Environment"]["Variables"]
+    assert "BEDROCK_ALLOW_LABELED_FALLBACK" in env_vars
     assert fn_props["Events"]["HealthEndpoint"]["Properties"]["Path"] == "/v1/health"
     assert fn_props["Events"]["HealthEndpoint"]["Properties"]["Method"] == "GET"
 

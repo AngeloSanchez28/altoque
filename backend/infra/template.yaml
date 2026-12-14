@@ -23,6 +23,11 @@ Parameters:
     Type: String
     Default: amazon.nova-micro-v1:0
     Description: Identificador del modelo economico en Amazon Bedrock.
+  BedrockAllowLabeledFallback:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+    Description: Habilita fallback determinista etiquetado solo si Bedrock falla en demo.
   BudgetAlertEmail:
     Type: String
     Default: ""
@@ -144,6 +149,7 @@ Resources:
     DependsOn: AlToqueApiLogGroup
     Properties:
       FunctionName: !Sub "altoque-api-${Stage}"
+      PackageType: Zip
       CodeUri: ../src
       Handler: altoque_api.main.handler
       Environment:
@@ -158,6 +164,7 @@ Resources:
           S3_BUCKET_NAME: !Ref AlToqueDataBucket
           SAGEMAKER_ENDPOINT_NAME: !Ref SageMakerEndpointName
           BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_ALLOW_LABELED_FALLBACK: !Ref BedrockAllowLabeledFallback
       Policies:
         - Statement:
             - Sid: DynamoDBTableAccess

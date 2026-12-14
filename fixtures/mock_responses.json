@@ -41,15 +41,15 @@
         "product_id": "PROD-PAIN-AU-CHOCOLAT",
         "business_id": "BIZ-DEMO-01",
         "sku": "PAIN-AU-CHOCOLAT",
-        "name": "Pain au Chocolat",
+        "name": "Pan con Chocolate",
         "unit": "unit",
         "unit_weight_g": 80
       },
       {
-        "product_id": "PROD-COUPE",
+        "product_id": "PROD-BAGUETTE",
         "business_id": "BIZ-DEMO-01",
-        "sku": "COUPE",
-        "name": "Pan Coupe",
+        "sku": "BAGUETTE",
+        "name": "Baguette Clásico",
         "unit": "unit",
         "unit_weight_g": 200
       },
@@ -57,7 +57,7 @@
         "product_id": "PROD-BANETTE",
         "business_id": "BIZ-DEMO-01",
         "sku": "BANETTE",
-        "name": "Baguette Banette",
+        "name": "Pan Banette",
         "unit": "unit",
         "unit_weight_g": 250
       }
@@ -115,7 +115,7 @@
         "product_id": "PROD-PAIN-AU-CHOCOLAT",
         "business_id": "BIZ-DEMO-01",
         "sku": "PAIN-AU-CHOCOLAT",
-        "name": "Pain au Chocolat",
+        "name": "Pan con Chocolate",
         "quantity": 18,
         "received_at": "2026-12-11",
         "expires_at": "2026-12-14",
@@ -155,11 +155,11 @@
         }
       },
       {
-        "lot_id": "LOT-COU-01",
-        "product_id": "PROD-COUPE",
+        "lot_id": "LOT-BGC-01",
+        "product_id": "PROD-BAGUETTE",
         "business_id": "BIZ-DEMO-01",
-        "sku": "COUPE",
-        "name": "Pan Coupe",
+        "sku": "BAGUETTE",
+        "name": "Baguette Clásico",
         "quantity": 15,
         "received_at": "2026-12-12",
         "expires_at": "2026-12-15",
@@ -203,7 +203,7 @@
         "product_id": "PROD-BANETTE",
         "business_id": "BIZ-DEMO-01",
         "sku": "BANETTE",
-        "name": "Baguette Banette",
+        "name": "Pan Banette",
         "quantity": 10,
         "received_at": "2026-12-09",
         "expires_at": "2026-12-11",
@@ -268,8 +268,8 @@
         ]
       },
       {
-        "sku": "COUPE",
-        "product_id": "PROD-COUPE",
+        "sku": "BAGUETTE",
+        "product_id": "PROD-BAGUETTE",
         "model_version": "xgboost-v1.0",
         "daily_predictions": [
           { "day_offset": 1, "date": "2026-12-13", "expected_units": 4 },
@@ -312,8 +312,8 @@
         "analysis_status": "in_horizon"
       },
       {
-        "lot_id": "LOT-COU-01",
-        "sku": "COUPE",
+        "lot_id": "LOT-BGC-01",
+        "sku": "BAGUETTE",
         "units_at_risk": 3,
         "expected_sold_base": 12,
         "estimated_loss_cents": 600,

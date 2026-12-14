@@ -11,7 +11,6 @@ import {
   Sparkles,
 } from "lucide-react";
 import { ApiClientError, postCopilot, postIntervention } from "@/lib/api";
-import { formatPenFromCents } from "@/lib/format";
 import {
   computeDemoCopilot,
   createDemoIntervention,
@@ -279,15 +278,6 @@ export function CopilotCard({
                 <li key={idx}>{stepText}</li>
               ))}
             </ul>
-            <p className="text-[11px] text-muted-slate">
-              Cifras calculadas por el sistema:{" "}
-              <span className="font-medium text-bark tabular-nums">
-                {copilot.grounded_figures.discount_pct}% ·{" "}
-                {formatPenFromCents(copilot.grounded_figures.promotional_price_cents)} ·{" "}
-                {copilot.grounded_figures.expected_sold} uds salvadas
-              </span>
-              {copilot.used_fallback ? " · Plantilla de respaldo" : ` · ${copilot.model_id}`}
-            </p>
           </div>
 
           {/* Copy promocional editable + botón copiar WhatsApp */}

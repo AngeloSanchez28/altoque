@@ -8,7 +8,6 @@ import {
   CopyX,
   Download,
   FileSpreadsheet,
-  FlaskConical,
   Loader2,
   Upload,
 } from "lucide-react";
@@ -119,18 +118,6 @@ export function ImportWizard() {
     URL.revokeObjectURL(url);
   };
 
-  const handleLoadSample = () => {
-    const csv =
-      importType === "products_lots"
-        ? SAMPLE_PRODUCTS_LOTS_CSV
-        : SAMPLE_SALES_CSV;
-    const filename =
-      importType === "products_lots"
-        ? "inventario_ejemplo.csv"
-        : "ventas_ejemplo.csv";
-    processCsvText(csv, filename, importType);
-  };
-
   const handleReset = () => {
     setValidation(null);
     setFileError(null);
@@ -192,14 +179,6 @@ export function ImportWizard() {
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleLoadSample}
-              className="inline-flex items-center gap-1.5 rounded-md border border-pale-sage bg-surface-low px-3 py-1.5 text-xs font-medium text-bark hover:bg-surface-container focus:outline-none focus:ring-2 focus:ring-canopy"
-            >
-              <FlaskConical className="h-3.5 w-3.5 text-canopy" aria-hidden={true} />
-              <span>Cargar archivo de ejemplo</span>
-            </button>
             <button
               type="button"
               onClick={handleDownloadTemplate}

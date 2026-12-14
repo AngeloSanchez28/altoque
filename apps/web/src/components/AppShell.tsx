@@ -6,14 +6,13 @@ import { usePathname } from "next/navigation";
 import {
   FileSpreadsheet,
   LayoutDashboard,
-  Leaf,
   Menu,
   Package,
   ShieldAlert,
+  Store,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useInventory } from "@/lib/inventory-store";
 
 interface NavItem {
   href: string;
@@ -30,7 +29,6 @@ const NAV_ITEMS: NavItem[] = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { meta } = useInventory();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const isRouteActive = (href: string) => {
@@ -52,12 +50,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between border-b border-canopy-hover bg-canopy px-4 py-3 text-on-canopy lg:hidden">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-on-canopy/15">
-            <Leaf className="h-4 w-4 text-on-canopy" aria-hidden={true} />
+            <Store className="h-4 w-4 text-on-canopy" aria-hidden={true} />
           </div>
-          <div>
-            <p className="text-sm font-bold leading-tight">AlToque</p>
-            <p className="text-[11px] text-canopy-muted">{meta.business_name}</p>
-          </div>
+          <p className="text-sm font-bold leading-tight">AlToque</p>
         </div>
 
         <div className="flex items-center gap-2">
@@ -105,16 +100,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               className="flex items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-on-canopy"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-md bg-on-canopy/15">
-                <Leaf className="h-5 w-5 text-on-canopy" aria-hidden={true} />
+                <Store className="h-5 w-5 text-on-canopy" aria-hidden={true} />
               </div>
-              <div>
-                <span className="block text-base font-bold tracking-[-0.2px] text-on-canopy">
-                  AlToque
-                </span>
-                <span className="block text-xs text-canopy-muted">
-                  {meta.business_name}
-                </span>
-              </div>
+              <span className="block text-base font-bold tracking-[-0.2px] text-on-canopy">
+                AlToque
+              </span>
             </Link>
             <button
               type="button"

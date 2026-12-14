@@ -282,7 +282,7 @@ export function CopilotCard({
               ))}
             </ul>
             <p className="text-[11px] text-muted-slate">
-              Cifras calculadas por el servidor (FEFO + optimizador):{" "}
+              Cifras calculadas por el sistema:{" "}
               <span className="font-medium text-bark tabular-nums">
                 {copilot.grounded_figures.discount_pct}% ·{" "}
                 {formatPenFromCents(copilot.grounded_figures.promotional_price_cents)} ·{" "}

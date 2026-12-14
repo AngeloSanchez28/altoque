@@ -254,7 +254,7 @@ export function LotTable({
             Aún no tienes inventario, carga tu CSV de ejemplo
           </h3>
           <p className="mt-1 max-w-md text-sm text-slate-ink">
-            Importa tu archivo <code className="rounded bg-surface-container px-1.5 py-0.5 text-xs">products_lots.csv</code> para calcular el riesgo FEFO a 3 días y priorizar rescates.
+            Importa tu archivo <code className="rounded bg-surface-container px-1.5 py-0.5 text-xs">products_lots.csv</code> para calcular el riesgo de los próximos 3 días y priorizar rescates.
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <Link
@@ -306,7 +306,7 @@ export function LotTable({
                     <th scope="col" className="px-2.5 py-3">Lote</th>
                     <th scope="col" className="px-2.5 py-3 text-right">Stock</th>
                     <th scope="col" className="px-2.5 py-3">Vence en</th>
-                    <th scope="col" className="px-2.5 py-3 text-right">Riesgo FEFO</th>
+                    <th scope="col" className="px-2.5 py-3 text-right">En riesgo</th>
                     <th scope="col" className="px-2.5 py-3 text-right">Pérdida est.</th>
                     <th scope="col" className="px-2.5 py-3">Estado</th>
                     <th scope="col" className="px-4 py-3 text-right">Acción</th>
@@ -321,7 +321,7 @@ export function LotTable({
                     <th scope="col" className="px-2.5 py-3 text-right">Costo</th>
                     <th scope="col" className="px-2.5 py-3 text-right">Precio</th>
                     <th scope="col" className="px-2.5 py-3">Sanitario</th>
-                    <th scope="col" className="px-4 py-3">Riesgo FEFO</th>
+                    <th scope="col" className="px-4 py-3">Riesgo</th>
                   </>
                 )}
               </tr>

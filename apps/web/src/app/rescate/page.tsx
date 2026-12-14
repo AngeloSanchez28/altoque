@@ -28,7 +28,7 @@ export default function RescatePage() {
             Centro de rescate de lotes
           </h1>
           <p className="mt-1 text-sm text-slate-ink">
-            Abre cualquier lote en riesgo para inspeccionar su pronóstico a 3 días frente al stock FEFO.
+            Abre cualquier lote en riesgo para revisar sus ventas esperadas en los próximos 3 días frente a tu stock actual.
           </p>
         </div>
 
@@ -80,7 +80,7 @@ export default function RescatePage() {
         lots={lots}
         asOfIso={meta.as_of}
         variant="triage"
-        title="Cola priorizada de rescate FEFO"
+        title="Lotes priorizados para rescate"
         isLoading={isLoadingLots || isRecalculating}
         onResetDemo={resetDemoData}
       />

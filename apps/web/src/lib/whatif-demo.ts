@@ -145,7 +145,7 @@ export function computeDemoCopilot(params: {
       `Frenar reposición: pausar nuevos pedidos de ${lot.name} hasta agotar ${lot.lot_id}.`,
       scenario.discount_pct > 0
         ? `Aplicar ${scenario.discount_pct}% de descuento (${promoPrice}) en canal ${channelLabel} respetando el margen sobre costo (${formatPenFromCents(lot.unit_cost_cents)}).`
-        : `Mantener el precio regular (${regularPrice}) y priorizar exhibición FEFO en primera fila.`,
+        : `Mantener el precio regular (${regularPrice}) y priorizar exhibición en primera fila.`,
       `Compartir el mensaje promocional por WhatsApp/estados hoy mismo y monitorear el cierre del día.`,
     ],
     whatsapp_copy: whatsappCopy,

@@ -51,7 +51,7 @@ export function ComparisonPanel({
           <p className="text-xs text-slate-ink">
             {recommendation.recommended_action === "keep_price"
               ? "Ningún descuento factible supera al escenario base: se recomienda mantener precio (0%)."
-              : "Recálculo FEFO en céntimos enteros PEN bajo el mismo stock inicial."}
+              : "Comparación estimada usando tu stock actual."}
           </p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export function ComparisonPanel({
               )}
               <span>
                 {isRecommendedSelected && activeScenario.discount_pct > 0
-                  ? "Óptimo FEFO"
+                  ? "Mejor opción"
                   : "Escenario simulado"}
               </span>
             </p>

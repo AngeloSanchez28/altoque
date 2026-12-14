@@ -60,13 +60,13 @@ export function formatExpiryCountdown(daysToExpire: number): string {
     return "Vencido · Ayer";
   }
   if (daysToExpire === 0) {
-    return "Vence hoy (D+0)";
+    return "Vence hoy";
   }
   if (daysToExpire === 1) {
-    return "En 1 día (D+1)";
+    return "En 1 día";
   }
   if (daysToExpire <= 3) {
-    return `En ${daysToExpire} días (D+${daysToExpire})`;
+    return `En ${daysToExpire} días`;
   }
   return `En ${daysToExpire} días (>3 días)`;
 }

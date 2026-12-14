@@ -34,7 +34,7 @@ export default function HomePage() {
             Inventario prioritario por vencer
           </h1>
           <p className="mt-1 text-sm text-slate-ink">
-            Acciones urgentes calculadas en orden FEFO para los próximos 3 días ({meta.timezone}).
+            Acciones urgentes para tus productos próximos a vencer en los próximos 3 días.
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export default function HomePage() {
         <KPIStat
           eyebrow="Lotes críticos hoy"
           value={`${kpiSummary.critical_lots_count} lotes`}
-          subtitle={`${kpiSummary.units_at_risk_fefo} unidades en riesgo FEFO`}
+          subtitle={`${kpiSummary.units_at_risk_fefo} unidades en riesgo`}
           isLoading={isBusy}
         />
       </section>

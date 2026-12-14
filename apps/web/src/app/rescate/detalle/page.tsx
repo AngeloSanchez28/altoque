@@ -331,9 +331,9 @@ function LotDetailContent() {
         >
           <Clock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden={true} />
           <div>
-            <p className="font-semibold">Lote fuera de horizonte (mayor a D+3)</p>
+            <p className="font-semibold">Vence en más de 3 días</p>
             <p className="mt-0.5 text-[13px]">
-              Este lote vence el {formatIsoDateEs(lot.expires_at)}. AlToque evalúa únicamente la ventana D+1 a D+3 sin extrapolar demanda ni habilitar descuentos promocionales.
+              Este lote vence el {formatIsoDateEs(lot.expires_at)}. AlToque evalúa los próximos 3 días sin habilitar descuentos prematuros.
             </p>
           </div>
         </div>
@@ -392,7 +392,7 @@ function LotDetailContent() {
               <p className="text-xs leading-5 text-slate-ink">
                 {isExpiredOrUnfit
                   ? "Este lote está vencido o no apto para la venta. No se pueden generar promociones ni registrar intervenciones comerciales."
-                  : "Este lote se encuentra fuera del horizonte operativo D+1–D+3. No requiere intervención promocional hoy."}
+                  : "Este lote vence en más de 3 días. No requiere descuento promocional hoy."}
               </p>
             </section>
           )}

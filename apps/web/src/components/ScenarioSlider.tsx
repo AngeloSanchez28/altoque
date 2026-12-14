@@ -59,7 +59,7 @@ export function ScenarioSlider({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.7px] text-canopy">
-            Optimizador FEFO · Simulador What-If
+            Simulador de descuentos
           </p>
           <h2 className="mt-1 text-lg font-semibold leading-7 tracking-[-0.2px] text-bark">
             Simulador What-If de descuentos

@@ -78,13 +78,13 @@ export function ForecastChart({
             ? "Mañana · Vence"
             : "Mañana"
           : isExpiryDay
-            ? "Vencimiento"
+            ? "Vence"
             : isPostExpiry
-              ? "Post-venc."
-              : `Día +${offset}`;
+              ? "Vencido"
+              : `En ${offset} días`;
 
       return {
-        dayLabel: `D+${offset} ${subLabel}`,
+        dayLabel: `Día ${offset} (${subLabel})`,
         subLabel,
         dateIso: point.date,
         expectedDemand: demand,
@@ -108,18 +108,18 @@ export function ForecastChart({
     const factors: string[] = [];
     if (daysToExpire <= 1 && daysToExpire >= 0) {
       factors.push(
-        `Ventana crítica: el lote vence en ${daysToExpire === 0 ? "hoy" : "1 día (D+1)"}, dejando margen muy corto para rotación normal.`
+        `Ventana crítica: el lote vence ${daysToExpire === 0 ? "hoy" : "mañana (Día 1)"}, dejando margen muy corto para rotación normal.`
       );
     } else if (daysToExpire <= 3 && daysToExpire > 1) {
       factors.push(
-        `Vencimiento dentro del horizonte activo (D+${daysToExpire}, ${formatIsoDateEs(lot.expires_at)}).`
+        `Vence pronto: en ${daysToExpire} días (${formatIsoDateEs(lot.expires_at)}).`
       );
     }
 
     if (unitsAtRisk > 0) {
       const pct = lot.quantity > 0 ? Math.round((unitsAtRisk / lot.quantity) * 100) : 0;
       factors.push(
-        `Brecha FEFO: el pronóstico espera vender ${expectedSoldBase} uds antes del vencimiento, dejando ${unitsAtRisk} uds en riesgo (${pct}% del lote).`
+        `Riesgo de sobrante: el pronóstico espera vender ${expectedSoldBase} uds antes del vencimiento, dejando ${unitsAtRisk} uds sin vender (${pct}% del lote).`
       );
     }
 
@@ -147,17 +147,17 @@ export function ForecastChart({
 
   return (
     <section
-      aria-label="Pronóstico de demanda frente al stock FEFO"
+      aria-label="Pronóstico de ventas frente al stock actual"
       className="rounded-lg border border-pale-sage bg-sheet-white p-5 space-y-5"
     >
       {/* Cabecera */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.7px] text-canopy">
-            Pronóstico SageMaker · D+1 a D+3
+            Pronóstico · Próximos 3 días
           </p>
           <h2 className="mt-1 text-lg font-semibold leading-7 tracking-[-0.2px] text-bark">
-            Demanda diaria pronosticada vs. stock FEFO
+            Ventas esperadas por día vs. stock actual
           </h2>
           <p className="mt-0.5 text-[13px] text-slate-ink tabular-nums">
             Consumo acumulado esperado hasta vencimiento:{" "}
@@ -218,7 +218,7 @@ export function ForecastChart({
               stroke="#104336"
               strokeDasharray="4 4"
               label={{
-                value: `Stock FEFO: ${lot.quantity} uds`,
+                value: `Stock actual: ${lot.quantity} uds`,
                 position: "insideTopRight",
                 fill: "#104336",
                 fontSize: 11,

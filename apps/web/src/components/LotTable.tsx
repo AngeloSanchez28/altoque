@@ -347,7 +347,7 @@ export function LotTable({
                       >
                         <td className="px-4 py-3">
                           <Link
-                            href={`/rescate/${encodeURIComponent(lot.lot_id)}`}
+                            href={`/rescate/detalle?lote=${encodeURIComponent(lot.lot_id)}`}
                             className="group focus:outline-none focus:ring-2 focus:ring-canopy rounded"
                           >
                             <p className="font-medium text-bark group-hover:text-canopy group-hover:underline">
@@ -377,7 +377,7 @@ export function LotTable({
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           {canSimulate ? (
                             <Link
-                              href={`/rescate/${encodeURIComponent(lot.lot_id)}`}
+                              href={`/rescate/detalle?lote=${encodeURIComponent(lot.lot_id)}`}
                               className="inline-flex items-center gap-1 rounded-md border border-pale-sage bg-sheet-white px-2.5 py-1.5 text-xs font-medium text-canopy hover:border-canopy hover:bg-soft-canopy focus:outline-none focus:ring-2 focus:ring-canopy"
                             >
                               <span>Simular rescate</span>

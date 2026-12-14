@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Ban, CheckCircle2, Clock, RefreshCw } from "lucide-react";
 import { ComparisonPanel } from "@/components/ComparisonPanel";
 import { CopilotCard } from "@/components/CopilotCard";
@@ -38,9 +38,9 @@ import type {
   ScenarioResponse,
 } from "@/types/api";
 
-export default function LotDetailPage() {
-  const params = useParams<{ lotId: string }>();
-  const lotId = decodeURIComponent(params.lotId ?? "");
+function LotDetailContent() {
+  const searchParams = useSearchParams();
+  const lotId = (searchParams.get("lote") ?? "").trim();
 
   const {
     lots,
@@ -82,7 +82,6 @@ export default function LotDetailPage() {
   const isOutsideHorizon = riskLevel === "outside_horizon";
   const canSimulate = Boolean(lot) && !isExpiredOrUnfit && !isOutsideHorizon;
 
-  // Respaldo determinístico local (para modo fixtures y estado inicial sin parpadeos)
   const fallbackRecommendation = useMemo(() => {
     if (!lot) return null;
     return computeDemoRecommendation({
@@ -102,7 +101,6 @@ export default function LotDetailPage() {
     });
   }, [lot, forecastId, discountPct, sensitivity]);
 
-  // Debounce de 350 ms + AbortController contra POST /v1/recommendations y POST /v1/scenarios en modo API real
   useEffect(() => {
     if (!isLiveApi || !lot || !canSimulate) {
       setLiveRecommendation(null);
@@ -153,9 +151,7 @@ export default function LotDetailPage() {
                 `Conflicto de estado (409): ${err.message} Actualiza el pronóstico si el lote cambió.`
               );
             } else if (err.isValidationError) {
-              setSimError(
-                `Regla de validación (422): ${err.message}`
-              );
+              setSimError(`Regla de validación (422): ${err.message}`);
             } else {
               setSimError(err.message);
             }
@@ -196,7 +192,8 @@ export default function LotDetailPage() {
       <div className="rounded-lg border border-pale-sage bg-sheet-white p-8 text-center space-y-3">
         <h1 className="text-xl font-bold text-bark">Lote no encontrado</h1>
         <p className="text-sm text-slate-ink">
-          No encontramos el lote <code className="font-mono">{lotId}</code> en el inventario actual.
+          No encontramos el lote{" "}
+          <code className="font-mono">{lotId || "(sin especificar)"}</code> en el inventario actual.
         </p>
         <Link
           href="/rescate"
@@ -228,7 +225,6 @@ export default function LotDetailPage() {
 
   return (
     <>
-      {/* Breadcrumb y cabecera */}
       <header className="space-y-3">
         <Link
           href="/rescate"
@@ -310,7 +306,6 @@ export default function LotDetailPage() {
         </div>
       </header>
 
-      {/* Banner 503 / Error API */}
       <ServiceUnavailableBanner
         error={apiError}
         onRetry={() => {
@@ -320,7 +315,6 @@ export default function LotDetailPage() {
         isRetrying={isRecalculating}
       />
 
-      {/* Estado bloqueado para lotes vencidos o no aptos */}
       {isExpiredOrUnfit && (
         <div
           role="alert"
@@ -336,7 +330,6 @@ export default function LotDetailPage() {
         </div>
       )}
 
-      {/* Aviso fuera de horizonte */}
       {isOutsideHorizon && (
         <div
           role="status"
@@ -352,7 +345,6 @@ export default function LotDetailPage() {
         </div>
       )}
 
-      {/* Grid principal 7 + 5 (fiel a Stitch Pantalla 3) */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
         <div className="lg:col-span-7 space-y-6">
           <ForecastChart
@@ -413,5 +405,20 @@ export default function LotDetailPage() {
         </aside>
       </div>
     </>
+  );
+}
+
+export default function LotDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="space-y-4" aria-busy="true">
+          <div className="h-8 w-56 animate-pulse rounded bg-surface-container" />
+          <div className="h-72 w-full animate-pulse rounded-lg bg-surface-container" />
+        </div>
+      }
+    >
+      <LotDetailContent />
+    </Suspense>
   );
 }

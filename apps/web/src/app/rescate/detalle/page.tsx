@@ -280,12 +280,6 @@ function LotDetailContent() {
                   {formatPenFromCents(lot.unit_price_cents)}
                 </dd>
               </div>
-              <div>
-                <dt className="inline text-muted-slate">Modelo: </dt>
-                <dd className="inline font-medium text-bark">
-                  {forecast?.model_version ?? meta.model_version}
-                </dd>
-              </div>
             </dl>
           </div>
 

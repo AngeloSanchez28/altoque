@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ApiClientError,
@@ -63,6 +64,7 @@ interface InventoryContextValue {
 const InventoryContext = createContext<InventoryContextValue | null>(null);
 
 export function InventoryProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const queryClient = useQueryClient();
   const liveApi = isLiveApiEnabled();
   const activeAsOf = liveApi ? getLimaTodayIso() : DEMO_AS_OF_ISO;
@@ -82,6 +84,18 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
   const [forecastError, setForecastError] = useState<ApiClientError | null>(
     null
   );
+
+  // Limpiar el aviso de pronóstico al navegar entre páginas
+  useEffect(() => {
+    setLastForecastNotice(null);
+  }, [pathname]);
+
+  // Ocultar automáticamente el aviso de pronóstico tras 4 segundos
+  useEffect(() => {
+    if (!lastForecastNotice) return;
+    const timer = window.setTimeout(() => setLastForecastNotice(null), 4000);
+    return () => window.clearTimeout(timer);
+  }, [lastForecastNotice]);
 
   // Query real de lotes (GET /v1/lots) con TanStack Query
   const lotsQuery = useQuery({
@@ -119,9 +133,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
         data
       );
       void queryClient.invalidateQueries({ queryKey: ["lots"] });
-      setLastForecastNotice(
-        `Pronóstico SageMaker actualizado (${data.model_version} · corte ${formatIsoDateEs(data.as_of)}).`
-      );
+      setLastForecastNotice("Pronóstico actualizado.");
     },
     onError: (err) => {
       const apiErr =
@@ -253,9 +265,7 @@ export function InventoryProvider({ children }: { children: React.ReactNode }) {
     await new Promise((resolve) => window.setTimeout(resolve, 450));
     setDemoForecast(MOCK_FIXTURES.forecast);
     setDemoRecalculating(false);
-    setLastForecastNotice(
-      `Pronóstico demo actualizado (${meta.model_version} · corte ${meta.as_of_display}).`
-    );
+    setLastForecastNotice("Pronóstico actualizado.");
   };
 
   const retryLots = () => {

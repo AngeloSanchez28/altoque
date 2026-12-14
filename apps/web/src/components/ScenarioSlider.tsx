@@ -3,7 +3,6 @@
 import React from "react";
 import {
   AlertCircle,
-  FlaskConical,
   Loader2,
   ShieldCheck,
 } from "lucide-react";
@@ -70,8 +69,8 @@ export function ScenarioSlider({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start">
-          {isSimulating && (
+        {isSimulating && (
+          <div className="flex items-center gap-2 self-start">
             <span
               role="status"
               className="inline-flex items-center gap-1 text-xs text-slate-ink"
@@ -79,12 +78,8 @@ export function ScenarioSlider({
               <Loader2 className="h-3.5 w-3.5 animate-spin text-canopy" aria-hidden={true} />
               <span>Simulando...</span>
             </span>
-          )}
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 text-xs font-medium text-[#92400E] whitespace-nowrap">
-            <FlaskConical className="h-3.5 w-3.5 shrink-0" aria-hidden={true} />
-            <span>Escenario hipotético</span>
-          </span>
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Selector de descuento candidato + slider */}

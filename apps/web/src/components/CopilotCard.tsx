@@ -383,10 +383,6 @@ export function CopilotCard({
             </span>
           </button>
         )}
-
-        <p className="text-[11px] text-muted-slate text-center">
-          Guarda la aprobación del escenario hipotético; las decisiones requieren aprobación humana y no afirman ventas reales.
-        </p>
       </div>
     </section>
   );

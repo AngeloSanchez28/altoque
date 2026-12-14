@@ -4,7 +4,6 @@ import React from "react";
 import {
   AlertTriangle,
   CheckCircle2,
-  FlaskConical,
   Sparkles,
   TrendingUp,
 } from "lucide-react";
@@ -55,11 +54,6 @@ export function ComparisonPanel({
               : "Recálculo FEFO en céntimos enteros PEN bajo el mismo stock inicial."}
           </p>
         </div>
-
-        <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-2.5 py-0.5 text-[11px] font-medium text-[#92400E]">
-          <FlaskConical className="h-3 w-3" aria-hidden={true} />
-          <span>Escenario hipotético</span>
-        </span>
       </div>
 
       {/* Tarjetas lado a lado */}

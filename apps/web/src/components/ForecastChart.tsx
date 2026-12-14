@@ -41,7 +41,6 @@ export function ForecastChart({
   lot,
   skuForecast,
   asOfIso,
-  modelVersion,
 }: ForecastChartProps) {
   const [showTable, setShowTable] = useState(false);
 
@@ -333,10 +332,6 @@ export function ForecastChart({
           <h3 className="text-xs font-semibold uppercase tracking-[0.6px] text-slate-ink">
             Factores principales de riesgo
           </h3>
-          <p className="text-[11px] text-muted-slate">
-            Modelo: <span className="font-medium text-bark">{modelVersion}</span> · Corte:{" "}
-            <span className="font-medium text-bark">{formatIsoDateEs(asOfIso)}</span>
-          </p>
         </div>
         <ul className="list-disc space-y-1 pl-4 text-xs leading-5 text-bark">
           {riskFactors.map((factor, idx) => (
